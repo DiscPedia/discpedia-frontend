@@ -1,13 +1,16 @@
-import type { AiAlbumRecommendation } from "../../apis/ai/chat";
+import type { AiRecommendationCard } from "../../apis/ai/recommendation";
 import { getHighQualityCoverUrl } from "../../util/imageUtil";
 
 type AiRecommendationListProps = {
-  items: AiAlbumRecommendation[];
-  onAlbumClick: (aladinItemId: number) => void;
+  items: AiRecommendationCard[];
+  onAlbumClick: (albumId: number) => void;
 };
 
-const formatPrice = (price?: number) =>
+const formatPrice = (price: number | null) =>
   typeof price === "number" ? `${price.toLocaleString("ko-KR")}원` : null;
+
+/** 2026-11-23 → 11.23 */
+const formatObservedDate = (date: string) => date.slice(5).replace("-", ".");
 
 const AiRecommendationList = ({
   items,
@@ -16,13 +19,14 @@ const AiRecommendationList = ({
   return (
     <div className="mt-4 flex flex-col gap-2.5">
       {items.map((album, index) => {
-        const price = formatPrice(album.price);
+        const salePrice = formatPrice(album.salePrice);
+        const usedPrice = formatPrice(album.usedPrice);
 
         return (
           <button
             type="button"
-            key={`${album.aladinItemId}-${index}`}
-            onClick={() => onAlbumClick(album.aladinItemId)}
+            key={`${album.albumId}-${index}`}
+            onClick={() => onAlbumClick(album.albumId)}
             className="flex w-full items-center gap-3 rounded-2xl bg-[#f6f7f9] p-3 text-left"
           >
             <div className="h-18 w-18 shrink-0 overflow-hidden rounded-xl bg-[linear-gradient(135deg,#83ded7,#1f3550)]">
@@ -47,10 +51,21 @@ const AiRecommendationList = ({
                   {album.reason}
                 </p>
               )}
-              <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#4667e8]">
-                {price && <span>{price}</span>}
-                {price && album.mediaType && <span>·</span>}
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#4667e8]">
                 {album.mediaType && <span>{album.mediaType}</span>}
+                {salePrice && <span>{salePrice}</span>}
+                {usedPrice && (
+                  <span className="text-[#2f8f5b]">
+                    중고 {usedPrice}
+                    {album.usedPriceObservedDate &&
+                      ` (${formatObservedDate(album.usedPriceObservedDate)} 기준)`}
+                  </span>
+                )}
+                {album.wishlisted && (
+                  <span className="rounded-md bg-[#fff1ec] px-1.5 py-0.5 text-[11px] text-[#e2622a]">
+                    위시리스트에 담음
+                  </span>
+                )}
               </div>
             </div>
             <span className="text-lg text-[#ff6d28]" aria-hidden="true">

@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { sendAiChatMessage } from "../apis/ai/chat";
+import {
+  AI_MESSAGE_MAX_LENGTH,
+  createConversation,
+  getConversationMessages,
+  getConversations,
+  sendConversationMessage,
+  type AiConversationTurn,
+} from "../apis/ai/chat";
+import { aiErrorMessage, isApiErrorCode } from "../apis/ai/errors";
 import AiChatHeader from "../components/ai/AiChatHeader";
 import AiChatInput from "../components/ai/AiChatInput";
 import AiChatMessages, {
   type AiChatMessage,
 } from "../components/ai/AiChatMessages";
+import { createUuid } from "../util/uuid";
 
 const welcomeMessage: AiChatMessage = {
   id: "welcome",
@@ -21,10 +30,34 @@ const suggestedPrompts = [
   "내 컬렉션과 겹치지 않는 음반",
 ];
 
-const createMessageId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random()}`;
+/** 저장된 한 턴(질문+답변)을 화면 메시지 두 개로 바꾼다. */
+const turnToMessages = (turn: AiConversationTurn): AiChatMessage[] => [
+  { id: `${turn.clientMessageId}-q`, role: "user", content: turn.text },
+  {
+    id: `${turn.clientMessageId}-a`,
+    role: "assistant",
+    content: turn.response.reply,
+    recommendations: turn.response.items,
+    suggestedReplies: turn.response.suggestedReplies,
+  },
+];
+
+/**
+ * 대화방에 질문을 보낸다. 다른 탭 등에서 턴이 먼저 저장돼 409 AI_CONVERSATION_CHANGED가
+ * 나면 같은 clientMessageId로 한 번 더 보낸다 (서버가 최신 기록으로 문맥을 다시 만든다).
+ */
+const sendWithRetry = async (
+  conversationId: string,
+  clientMessageId: string,
+  text: string,
+) => {
+  try {
+    return await sendConversationMessage(conversationId, clientMessageId, text);
+  } catch (error) {
+    if (!isApiErrorCode(error, "AI_CONVERSATION_CHANGED")) throw error;
+    return sendConversationMessage(conversationId, clientMessageId, text);
+  }
+};
 
 const AiChatPage = () => {
   const navigate = useNavigate();
@@ -38,46 +71,50 @@ const AiChatPage = () => {
   const [input, setInput] = useState("");
   const [conversationId, setConversationId] = useState<string>();
   const [isSending, setIsSending] = useState(false);
-  const initialMessageSent = useRef(false);
+  // 최근 대화를 불러오는 중. 홈에서 질문을 들고 왔으면 새 대화라 불러오지 않는다.
+  const [isLoadingHistory, setIsLoadingHistory] = useState(!initialMessage);
+  const initialized = useRef(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const sendMessage = async (rawMessage: string) => {
-    const content = rawMessage.trim();
-    if (!content || isSending) return;
+    const content = rawMessage.trim().slice(0, AI_MESSAGE_MAX_LENGTH);
+    if (!content || isSending || isLoadingHistory) return;
 
-    const assistantId = createMessageId();
+    const assistantId = createUuid();
     setMessages((current) => [
       ...current,
-      { id: createMessageId(), role: "user", content },
+      { id: createUuid(), role: "user", content },
       { id: assistantId, role: "assistant", content: "" },
     ]);
     setInput("");
     setIsSending(true);
 
     try {
-      const response = await sendAiChatMessage(content, conversationId);
+      // 대화방은 첫 질문을 보낼 때 만든다 (빈 대화방이 쌓이지 않게).
+      let id = conversationId;
+      if (!id) {
+        id = (await createConversation()).conversationId;
+        setConversationId(id);
+      }
 
-      setConversationId(response.conversationId);
+      const turn = await sendWithRetry(id, createUuid(), content);
       setMessages((current) =>
         current.map((message) =>
           message.id === assistantId
             ? {
                 ...message,
-                content: response.content,
-                recommendations: response.recommendations,
+                content: turn.response.reply,
+                recommendations: turn.response.items,
+                suggestedReplies: turn.response.suggestedReplies,
               }
             : message,
         ),
       );
     } catch (error) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "AI와 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.";
       setMessages((current) =>
         current.map((message) =>
           message.id === assistantId
-            ? { ...message, content: errorMessage, isError: true }
+            ? { ...message, content: aiErrorMessage(error), isError: true }
             : message,
         ),
       );
@@ -86,10 +123,42 @@ const AiChatPage = () => {
     }
   };
 
+  // 처음 들어왔을 때: 홈에서 가져온 질문이 있으면 새 대화로 보내고, 없으면 최근 대화를 이어 보여준다.
   useEffect(() => {
-    if (!initialMessage || initialMessageSent.current) return;
-    initialMessageSent.current = true;
-    void sendMessage(initialMessage);
+    if (initialized.current) return;
+    initialized.current = true;
+
+    if (initialMessage) {
+      void sendMessage(initialMessage);
+      return;
+    }
+
+    const loadLatestConversation = async () => {
+      try {
+        const latest = (await getConversations(0, 1)).items[0];
+        if (!latest) return;
+        // 질문 전송이 실패해 비어 있는 방이면 새로 만들지 않고 그 방을 이어 쓴다.
+        if (latest.lastTurnNumber === 0) {
+          setConversationId(latest.conversationId);
+          return;
+        }
+
+        // 최근 순번부터 오므로 뒤집어서 시간순으로 보여준다 (최근 50턴까지).
+        const turns = (await getConversationMessages(latest.conversationId))
+          .items;
+        setConversationId(latest.conversationId);
+        setMessages([
+          welcomeMessage,
+          ...[...turns].reverse().flatMap(turnToMessages),
+        ]);
+      } catch (error) {
+        // 기록을 못 불러와도 새 대화는 할 수 있다.
+        console.error(error);
+      } finally {
+        setIsLoadingHistory(false);
+      }
+    };
+    void loadLatestConversation();
   });
 
   useEffect(() => {
@@ -106,20 +175,27 @@ const AiChatPage = () => {
   return (
     <main className="flex h-dvh w-full flex-col bg-[#f5f5f6] text-[#151923]">
       <AiChatHeader
-        isSending={isSending}
+        isSending={isSending || isLoadingHistory}
         onBack={() => navigate(-1)}
         onNewChat={startNewConversation}
       />
-      <AiChatMessages
-        messages={messages}
-        suggestedPrompts={suggestedPrompts}
-        bottomRef={bottomRef}
-        onPromptSelect={(prompt) => void sendMessage(prompt)}
-        onAlbumClick={(aladinItemId) => navigate(`/detail/${aladinItemId}`)}
-      />
+      {isLoadingHistory ? (
+        <p className="flex-1 px-4 py-5 text-center text-sm text-[#9ba1aa]">
+          이전 대화를 불러오고 있어요…
+        </p>
+      ) : (
+        <AiChatMessages
+          messages={messages}
+          suggestedPrompts={suggestedPrompts}
+          bottomRef={bottomRef}
+          isSending={isSending}
+          onPromptSelect={(prompt) => void sendMessage(prompt)}
+          onAlbumClick={(albumId) => navigate(`/detail/${albumId}`)}
+        />
+      )}
       <AiChatInput
         value={input}
-        isSending={isSending}
+        isSending={isSending || isLoadingHistory}
         onChange={setInput}
         onSend={() => void sendMessage(input)}
       />

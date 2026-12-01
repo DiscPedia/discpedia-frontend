@@ -350,7 +350,7 @@ const HomePage = () => {
         </section>
 
         <AiRecommendationCard
-          albums={newReleases.slice(0, 3)}
+          onAlbumClick={(albumId) => navigate(`/detail/${albumId}`)}
           onOpen={(initialMessage) =>
             navigate("/ai-chat", {
               state: initialMessage ? { initialMessage } : undefined,

@@ -1,5 +1,7 @@
 import type { FormEvent, KeyboardEvent } from "react";
 
+import { AI_MESSAGE_MAX_LENGTH } from "../../apis/ai/chat";
+
 type AiChatInputProps = {
   value: string;
   isSending: boolean;
@@ -39,6 +41,7 @@ const AiChatInput = ({
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
         rows={1}
+        maxLength={AI_MESSAGE_MAX_LENGTH}
         placeholder="원하는 음반을 말해보세요"
         className="max-h-28 min-h-12 flex-1 resize-none rounded-[24px] bg-[#f3f4f6] px-4 py-3 text-sm leading-6 placeholder:text-[#a7aebb]"
       />

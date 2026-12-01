@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 
-import type { AiAlbumRecommendation } from "../../apis/ai/chat";
+import type { AiRecommendationCard } from "../../apis/ai/recommendation";
 import Logo from "../../assets/common/Logo.svg";
 import AiRecommendationList from "./AiRecommendationList";
 
@@ -8,7 +8,9 @@ export type AiChatMessage = {
   id: string;
   role: "user" | "assistant";
   content: string;
-  recommendations?: AiAlbumRecommendation[];
+  recommendations?: AiRecommendationCard[];
+  /** AI가 제안한 다음 질문. 마지막 답변에만 보여준다. */
+  suggestedReplies?: string[];
   isError?: boolean;
 };
 
@@ -17,7 +19,9 @@ type AiChatMessagesProps = {
   suggestedPrompts: string[];
   bottomRef: RefObject<HTMLDivElement | null>;
   onPromptSelect: (prompt: string) => void;
-  onAlbumClick: (aladinItemId: number) => void;
+  onAlbumClick: (albumId: number) => void;
+  /** 질문을 보내는 중에는 제안 질문을 누를 수 없다 */
+  isSending: boolean;
 };
 
 const AiChatMessages = ({
@@ -26,7 +30,14 @@ const AiChatMessages = ({
   bottomRef,
   onPromptSelect,
   onAlbumClick,
+  isSending,
 }: AiChatMessagesProps) => {
+  const lastMessage = messages[messages.length - 1];
+  const followUps =
+    lastMessage?.role === "assistant" && !isSending
+      ? (lastMessage.suggestedReplies ?? [])
+      : [];
+
   return (
     <section
       className="min-h-0 flex-1 overflow-y-auto px-4 py-5"
@@ -73,18 +84,20 @@ const AiChatMessages = ({
         ))}
       </div>
 
-      {messages.length === 1 && (
+      {(messages.length === 1 || followUps.length > 0) && (
         <div className="mt-4 flex flex-wrap justify-end gap-2 pl-12">
-          {suggestedPrompts.map((prompt) => (
-            <button
-              type="button"
-              key={prompt}
-              onClick={() => onPromptSelect(prompt)}
-              className="cursor-pointer rounded-full border border-[#dde0e5] bg-white px-3 py-2 text-xs text-[#4b5563] shadow-sm"
-            >
-              {prompt}
-            </button>
-          ))}
+          {(messages.length === 1 ? suggestedPrompts : followUps).map(
+            (prompt) => (
+              <button
+                type="button"
+                key={prompt}
+                onClick={() => onPromptSelect(prompt)}
+                className="cursor-pointer rounded-full border border-[#dde0e5] bg-white px-3 py-2 text-xs text-[#4b5563] shadow-sm"
+              >
+                {prompt}
+              </button>
+            ),
+          )}
         </div>
       )}
       <div ref={bottomRef} />
