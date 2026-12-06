@@ -4,6 +4,7 @@ import { getConcertRecords, type ConcertRecordSummary } from "../../apis/concert
 import { concertErrorMessage } from "../../apis/concert/errors";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
 import { concertDateLabel } from "../../components/concert/concertDate";
+import { PerformanceSearchSection } from "../../components/concert/PerformanceSearchSection";
 import "./timeline.css";
 
 export default function ConcertTimelinePage() {
@@ -43,6 +44,7 @@ export default function ConcertTimelinePage() {
 
   return (
     <ConcertScaffold title="관람 기록" footer="navigation" onBack={() => navigate("/myPage")} action={{ label: "+ 등록", onClick: () => navigate("/concert-records/new") }}>
+      <PerformanceSearchSection />
       <div className="concert-list-heading"><h2>나의 콘서트</h2><span>{records.length}개의 기록</span></div>
       {loading && page === 0 ? <p className="concert-hint">기록을 불러오는 중...</p> : null}
       {error ? <p className="concert-error" role="alert">{error}</p> : null}
