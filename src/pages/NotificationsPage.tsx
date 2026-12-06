@@ -15,10 +15,12 @@ import {
   getSectionTitle,
   NOTIFICATION_FILTERS,
 } from "../components/notification/notificationMeta";
+import { useGoBack } from "../hooks/useGoBack";
 
 /** 알림 목록. 헤더 종 아이콘에서 들어온다. */
 const NotificationsPage = () => {
   const navigate = useNavigate();
+  const goBack = useGoBack();
   const [filter, setFilter] = useState<NotificationType | undefined>();
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -98,7 +100,7 @@ const NotificationsPage = () => {
         <div className="flex h-14 items-center gap-3 px-4">
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() => goBack()}
             className="p-1"
             aria-label="뒤로 가기"
           >

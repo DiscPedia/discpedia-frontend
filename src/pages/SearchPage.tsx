@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { searchAlbums, type AlbumSearchItem } from "../apis/aladin";
 import Record from "../components/common/Record";
@@ -15,7 +16,11 @@ const toRecordItem = (item: AlbumSearchItem) => ({
 });
 
 const SearchPage = () => {
-  const [keyword, setKeyword] = useState("");
+  // 검색어를 주소(?q=)에 둬서, 결과에서 상세로 갔다가 뒤로 와도 검색어와 결과가 그대로 남는다.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const keyword = searchParams.get("q") ?? "";
+  const setKeyword = (value: string) =>
+    setSearchParams(value ? { q: value } : {}, { replace: true });
   const [searchState, setSearchState] = useState<{
     items: AlbumSearchItem[];
     loading: boolean;
@@ -123,7 +128,9 @@ const SearchPage = () => {
         )}
         {!loading && !error && records.length === 0 && (
           <div className="bg-white rounded-2xl p-4 text-sm text-gray-500 border border-gray-100">
-            {isSearching ? "검색 결과가 없습니다." : "새로 나온 음반이 없습니다."}
+            {isSearching
+              ? "검색 결과가 없습니다."
+              : "새로 나온 음반이 없습니다."}
           </div>
         )}
         <section className="grid grid-cols-2 gap-6">

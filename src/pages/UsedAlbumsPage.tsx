@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 
 import {
   getUsedAlbums,
@@ -9,6 +8,7 @@ import {
 import type { MediaType } from "../apis/collection/collection";
 import AlbumFilterBar from "../components/common/AlbumFilterBar";
 import Record from "../components/common/Record";
+import { useGoBack } from "../hooks/useGoBack";
 
 const toRecordItem = (item: UsedAlbum) => ({
   id: item.aladinItemId,
@@ -21,7 +21,7 @@ const toRecordItem = (item: UsedAlbum) => ({
 });
 
 const UsedAlbumsPage = () => {
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   const [items, setItems] = useState<UsedAlbum[]>([]);
   const [mediaType, setMediaType] = useState<MediaType | undefined>();
   const [genre, setGenre] = useState<AladinGenre | undefined>();
@@ -71,7 +71,7 @@ const UsedAlbumsPage = () => {
         <header className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() => goBack()}
             className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-lg shadow-sm"
             aria-label="뒤로가기"
           >

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import backArrow from "../../assets/backArrow.svg";
 import "./concert.css";
+import { useGoBack } from "../../hooks/useGoBack";
 
 type Props = {
   title: string;
@@ -21,6 +22,7 @@ export function ConcertScaffold({
   onBack,
 }: Props) {
   const navigate = useNavigate();
+  const goBack = useGoBack();
 
   return (
     <div className="concert-page">
@@ -32,7 +34,7 @@ export function ConcertScaffold({
         <button
           type="button"
           className="concert-back"
-          onClick={onBack ?? (() => navigate(-1))}
+          onClick={onBack ?? (() => goBack())}
           aria-label="뒤로 가기"
         >
           <img src={backArrow} alt="" />

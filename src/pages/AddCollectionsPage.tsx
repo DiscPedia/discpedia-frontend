@@ -15,6 +15,7 @@ import {
   type Condition,
   type CollectionItemDetail,
 } from "../apis/collection/collection";
+import { useGoBack } from "../hooks/useGoBack";
 
 type RecordItem = {
   id: number;
@@ -51,9 +52,7 @@ const getFormDefaults = (item?: CollectionItemDetail) => ({
     ? (conditionLabelMap[item.condition] ?? "새제품")
     : "새제품",
   price:
-    typeof item?.purchasePrice === "number"
-      ? String(item.purchasePrice)
-      : "",
+    typeof item?.purchasePrice === "number" ? String(item.purchasePrice) : "",
   purchaseDate: item?.purchaseDate ?? "",
   store: item?.purchasePlace ?? item?.purchaseStore ?? "",
   memo: item?.memo ?? "",
@@ -61,6 +60,7 @@ const getFormDefaults = (item?: CollectionItemDetail) => ({
 
 const AddCollectionsPage = () => {
   const navigate = useNavigate();
+  const goBack = useGoBack();
   const location = useLocation();
   const { id } = useParams();
 
@@ -92,10 +92,7 @@ const AddCollectionsPage = () => {
     return routeState?.record ?? null;
   }, [editItem, resolvedAladinItemId, routeState]);
 
-  const formDefaults = useMemo(
-    () => getFormDefaults(editItem),
-    [editItem],
-  );
+  const formDefaults = useMemo(() => getFormDefaults(editItem), [editItem]);
 
   const [condition, setCondition] = useState<ConditionType>(
     () => formDefaults.condition,
@@ -111,15 +108,15 @@ const AddCollectionsPage = () => {
   const handleSubmit = async () => {
     const purchasePrice = Number(price);
 
-    if (
-      !Number.isFinite(resolvedAladinItemId) ||
-      resolvedAladinItemId <= 0
-    ) {
+    if (!Number.isFinite(resolvedAladinItemId) || resolvedAladinItemId <= 0) {
       window.alert("음반 아이디가 올바르지 않습니다.");
       return;
     }
 
-    if (!isEdit && (!Number.isFinite(aladinItemIdFromUrl) || aladinItemIdFromUrl <= 0)) {
+    if (
+      !isEdit &&
+      (!Number.isFinite(aladinItemIdFromUrl) || aladinItemIdFromUrl <= 0)
+    ) {
       window.alert("음반 아이디가 올바르지 않습니다.");
       return;
     }
@@ -172,7 +169,7 @@ const AddCollectionsPage = () => {
       <main className="flex-1 w-full bg-[#F5F5F5] px-5 pb-24">
         <AddCollectionHeader
           title={isEdit ? "컬렉션 수정" : "내 컬렉션 추가"}
-          onBack={() => navigate(-1)}
+          onBack={() => goBack()}
         />
         <p className="mt-8 text-center text-sm text-gray-500">
           음반 정보를 불러올 수 없습니다.
@@ -187,7 +184,7 @@ const AddCollectionsPage = () => {
     <main className="flex-1 w-full bg-[#F5F5F5] pb-24">
       <AddCollectionHeader
         title={isEdit ? "컬렉션 수정" : "내 컬렉션 추가"}
-        onBack={() => navigate(-1)}
+        onBack={() => goBack()}
       />
       <div className="mt-4 flex flex-col gap-6">
         <RecordSummaryCard

@@ -16,6 +16,7 @@ import AiChatMessages, {
   type AiChatMessage,
 } from "../components/ai/AiChatMessages";
 import { createUuid } from "../util/uuid";
+import { useGoBack } from "../hooks/useGoBack";
 
 const welcomeMessage: AiChatMessage = {
   id: "welcome",
@@ -61,6 +62,7 @@ const sendWithRetry = async (
 
 const AiChatPage = () => {
   const navigate = useNavigate();
+  const goBack = useGoBack();
   const location = useLocation();
   const initialMessage =
     (
@@ -176,7 +178,7 @@ const AiChatPage = () => {
     <main className="flex h-dvh w-full flex-col bg-[#f5f5f6] text-[#151923]">
       <AiChatHeader
         isSending={isSending || isLoadingHistory}
-        onBack={() => navigate(-1)}
+        onBack={() => goBack()}
         onNewChat={startNewConversation}
       />
       {isLoadingHistory ? (
