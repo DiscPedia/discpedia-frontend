@@ -10,6 +10,11 @@ export type Performance = {
   posterImageUrl: string | null;
 };
 
+export type PerformanceDetail = Performance & {
+  cast: string | null;
+  schedule: string | null;
+};
+
 export type PerformanceSearchParams = {
   q?: string;
   startDate?: string;
@@ -38,5 +43,13 @@ export async function getPerformances({
   if (endDate) query.set("endDate", endDate);
   return unwrapData<PerformanceListResponse>(
     await call(`/api/v1/performances?${query}`, "GET"),
+  );
+}
+
+export async function getPerformance(
+  kopisId: string,
+): Promise<PerformanceDetail> {
+  return unwrapData<PerformanceDetail>(
+    await call(`/api/v1/performances/${encodeURIComponent(kopisId)}`, "GET"),
   );
 }

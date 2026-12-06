@@ -147,22 +147,31 @@ export function PerformanceSearchSection() {
                 key={item.kopisId}
                 className="performance-search-card concert-card"
               >
-                <div className="performance-search-poster concert-poster">
-                  <span>포스터 준비 중</span>
-                  {item.posterImageUrl && (
-                    <img
-                      src={item.posterImageUrl}
-                      alt={`${item.concertName} 포스터`}
-                      loading="lazy"
-                      onError={(event) => {
-                        event.currentTarget.hidden = true;
-                      }}
-                    />
-                  )}
-                </div>
-                <h3>{item.concertName}</h3>
-                <p>{periodLabel(item)}</p>
-                <p>{item.venue || "공연장 미정"}</p>
+                <Link
+                  className="performance-search-select"
+                  to={`/concert-records/new?${new URLSearchParams({ kopisId: item.kopisId })}`}
+                  aria-label={`${item.concertName} 선택해서 등록`}
+                >
+                  <div className="performance-search-poster concert-poster">
+                    <span>포스터 준비 중</span>
+                    {item.posterImageUrl && (
+                      <img
+                        src={item.posterImageUrl}
+                        alt={`${item.concertName} 포스터`}
+                        loading="lazy"
+                        onError={(event) => {
+                          event.currentTarget.hidden = true;
+                        }}
+                      />
+                    )}
+                  </div>
+                  <h3>{item.concertName}</h3>
+                  <p>{periodLabel(item)}</p>
+                  <p>{item.venue || "공연장 미정"}</p>
+                  <span className="performance-search-select-label">
+                    선택해서 등록
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
