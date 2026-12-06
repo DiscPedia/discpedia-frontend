@@ -5,6 +5,7 @@ import { getAlbumDetail, type AlbumDetail } from "../apis/aladin";
 import {
   createCollection,
   deleteWishlist,
+  getCollectionAlbumAladinItemId,
   getCollectionItems,
 } from "../apis/collection/collection";
 import {
@@ -89,12 +90,19 @@ const DetailPage = () => {
         ]);
 
         if (!ignore) {
+          // 컬렉션 응답의 앨범에는 albumId가 없고 aladinItemId만 온다
           const wishlistItem = wishlistData.items.find(
-            (item) => item.album.albumId === albumData.aladinItemId,
+            (item) =>
+              getCollectionAlbumAladinItemId(item.album) ===
+              albumData.aladinItemId,
           );
           setAlbum(albumData);
           setIsWishlisted(Boolean(wishlistItem));
-          setWishlistAlbumId(wishlistItem?.album.albumId ?? null);
+          setWishlistAlbumId(
+            wishlistItem
+              ? getCollectionAlbumAladinItemId(wishlistItem.album)
+              : null,
+          );
           setCurrentUserId(meData.subject);
         }
       } catch (loadFailure) {
@@ -201,14 +209,8 @@ const DetailPage = () => {
   };
 
   const handleToggleWishlist = async () => {
+    // 하트를 누르면 바로 등록·취소한다. 채워진 빨간 하트로 등록 상태를 보여준다.
     if (!album || wishlistLoading) return;
-
-    const ok = window.confirm(
-      isWishlisted
-        ? "위시리스트에서 삭제하시겠습니까?"
-        : "위시리스트에 등록하시겠습니까?",
-    );
-    if (!ok) return;
 
     const previousIsWishlisted = isWishlisted;
     const previousWishlistAlbumId = wishlistAlbumId;
