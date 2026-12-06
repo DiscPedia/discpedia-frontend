@@ -16,11 +16,16 @@ const toRecordItem = (item: AlbumSearchItem) => ({
 });
 
 const SearchPage = () => {
-  // 검색어를 주소(?q=)에 둬서, 결과에서 상세로 갔다가 뒤로 와도 검색어와 결과가 그대로 남는다.
+  // 검색어를 주소(?q=)에도 둬서, 결과에서 상세로 갔다가 뒤로 와도 검색어와 결과가 남는다.
+  // 입력창은 로컬 상태로 두고 주소는 뒤따라 맞춘다 (주소를 바로 입력값으로 쓰면 빠르게 칠 때 글자가 빠진다).
   const [searchParams, setSearchParams] = useSearchParams();
-  const keyword = searchParams.get("q") ?? "";
-  const setKeyword = (value: string) =>
-    setSearchParams(value ? { q: value } : {}, { replace: true });
+  const [keyword, setKeyword] = useState(() => searchParams.get("q") ?? "");
+
+  useEffect(() => {
+    if ((searchParams.get("q") ?? "") === keyword) return;
+    setSearchParams(keyword ? { q: keyword } : {}, { replace: true });
+  }, [keyword, searchParams, setSearchParams]);
+
   const [searchState, setSearchState] = useState<{
     items: AlbumSearchItem[];
     loading: boolean;
