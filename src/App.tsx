@@ -25,6 +25,11 @@ import WriteReviewPage from "./pages/WriteReviewPage";
 import AiChatPage from "./pages/AiChatPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import NotificationSettingsPage from "./pages/NotificationSettingsPage";
+import ConcertTimelinePage from "./pages/concert/ConcertTimelinePage";
+import ConcertFormPage from "./pages/concert/ConcertFormPage";
+import ConcertDetailPage from "./pages/concert/ConcertDetailPage";
+import ConcertReviewPage from "./pages/concert/ConcertReviewPage";
+import ConcertSetlistPage from "./pages/concert/ConcertSetlistPage";
 
 const router = createBrowserRouter([
   {
@@ -46,6 +51,12 @@ const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
+      { path: "/concert-records", element: <ConcertTimelinePage /> },
+      { path: "/concert-records/new", element: <ConcertFormPage /> },
+      { path: "/concert-records/:id", element: <ConcertDetailPage /> },
+      { path: "/concert-records/:id/review", element: <ConcertReviewPage /> },
+      { path: "/concert-records/:id/setlist", element: <ConcertSetlistPage /> },
+      { path: "/concert-records/:id/edit", element: <ConcertFormPage /> },
       {
         path: "/portfolio",
         element: <PortfolioPage />,
