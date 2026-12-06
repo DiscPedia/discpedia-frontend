@@ -5,6 +5,20 @@ import { getUsedAlbums, type NewRelease, type UsedAlbum } from "../apis/aladin";
 import { useNewReleases } from "../hooks/useNewReleases";
 import { getHighQualityCoverUrl } from "../util/imageUtil";
 import AiRecommendationCard from "../components/home/AiRecommendationCard";
+import {
+  ArtistNewsBanner,
+  ArtistNewsSection,
+} from "../components/home/ArtistNews";
+import { ARTIST_NEWS_TYPES } from "../components/notification/notificationMeta";
+import {
+  albumIdFromNotification,
+  getNotifications,
+  readNotification,
+  type NotificationItem,
+} from "../apis/notification/notification";
+
+/** 홈 '관심 아티스트 소식'에 보여줄 개수 */
+const ARTIST_NEWS_LIMIT = 3;
 
 const formatDate = (value: string) => value.replaceAll("-", ".");
 
@@ -319,35 +333,54 @@ const HomePage = () => {
     };
   }, []);
 
-  const artistNews = [
-    {
-      id: 1,
-      name: "한로로-자문실구름 클럽",
-      subtitle: "정규 1집 발매 예정",
-      tags: ["LP", "발매 예정", "관심 아티스트"],
-    },
-    {
-      id: 2,
-      name: "실리카겔 · SGTAPE-02",
-      subtitle: "LP 바이닐",
-      tags: ["LP", "관심 아티스트"],
-    },
-  ];
+  const [newsItems, setNewsItems] = useState<NotificationItem[]>([]);
+  const [newsLoading, setNewsLoading] = useState(true);
+  const [newsFailed, setNewsFailed] = useState(false);
+
+  useEffect(() => {
+    let ignore = false;
+    getNotifications({ size: 20 })
+      .then((page) => {
+        if (!ignore) setNewsItems(page.items);
+      })
+      .catch(() => {
+        if (!ignore) setNewsFailed(true);
+      })
+      .finally(() => {
+        if (!ignore) setNewsLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  // 관심 아티스트 소식 = 알림 중 신보·예약판매. 배너는 그중 안 읽은 가장 최근 것.
+  const artistNews = newsItems.filter((item) =>
+    ARTIST_NEWS_TYPES.includes(item.type),
+  );
+  const bannerItem = artistNews.find((item) => !item.read);
+
+  const openNews = (item: NotificationItem) => {
+    if (!item.read) {
+      setNewsItems((prev) =>
+        prev.map((news) =>
+          news.notificationId === item.notificationId
+            ? { ...news, read: true }
+            : news,
+        ),
+      );
+      readNotification(item.notificationId).catch(console.error);
+    }
+    const albumId = albumIdFromNotification(item);
+    navigate(albumId ? `/detail/${albumId}` : "/notifications");
+  };
 
   return (
     <main className="flex-1 w-full overflow-y-auto scrollbar-hide bg-[#F5F5F5]">
       <div className="px-4 pb-8 pt-4 flex flex-col gap-6">
-        <section className="w-full">
-          <div className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3 border border-orange-100 shadow-sm">
-            <div className="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center">
-              <span className="text-xl">🔥</span>
-            </div>
-            <div className="text-sm text-gray-700 leading-snug">
-              <p className="font-semibold">한로로 - 이상비행 LP 리프레스</p>
-              <p className="text-gray-500">예약판매 오늘 14:00 시작!</p>
-            </div>
-          </div>
-        </section>
+        {bannerItem && (
+          <ArtistNewsBanner item={bannerItem} onClick={openNews} />
+        )}
 
         <AiRecommendationCard
           onAlbumClick={(albumId) => navigate(`/detail/${albumId}`)}
@@ -374,39 +407,12 @@ const HomePage = () => {
           onViewAll={() => navigate("/used-albums")}
         />
 
-        <section className="w-full flex flex-col gap-3">
-          <h2 className="text-lg font-semibold text-gray-900">
-            관심 아티스트 소식
-          </h2>
-          <div className="flex flex-col gap-3">
-            {artistNews.map((item) => (
-              <article
-                key={item.id}
-                className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center gap-4"
-              >
-                <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center">
-                  <div className="w-5 h-5 rounded-full bg-black" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-gray-900">
-                    {item.name}
-                  </p>
-                  <p className="text-xs text-gray-500 mt-1">{item.subtitle}</p>
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {item.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-[10px] text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+        <ArtistNewsSection
+          items={artistNews.slice(0, ARTIST_NEWS_LIMIT)}
+          loading={newsLoading}
+          failed={newsFailed}
+          onClick={openNews}
+        />
       </div>
     </main>
   );
