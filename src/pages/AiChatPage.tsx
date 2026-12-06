@@ -64,17 +64,22 @@ const AiChatPage = () => {
   const navigate = useNavigate();
   const goBack = useGoBack();
   const location = useLocation();
-  const initialMessage =
-    (
-      location.state as { initialMessage?: string } | null
-    )?.initialMessage?.trim() ?? "";
+  const routeState = location.state as {
+    initialMessage?: string;
+    conversationId?: string;
+    newChat?: boolean;
+  } | null;
+  const initialMessage = routeState?.initialMessage?.trim() ?? "";
+  // 대화 목록에서 고른 대화방
+  const selectedConversationId = routeState?.conversationId;
+  const startsNew = Boolean(initialMessage) || routeState?.newChat === true;
 
   const [messages, setMessages] = useState<AiChatMessage[]>([welcomeMessage]);
   const [input, setInput] = useState("");
   const [conversationId, setConversationId] = useState<string>();
   const [isSending, setIsSending] = useState(false);
-  // 최근 대화를 불러오는 중. 홈에서 질문을 들고 왔으면 새 대화라 불러오지 않는다.
-  const [isLoadingHistory, setIsLoadingHistory] = useState(!initialMessage);
+  // 대화 기록을 불러오는 중. 새 대화로 시작하면 불러오지 않는다.
+  const [isLoadingHistory, setIsLoadingHistory] = useState(!startsNew);
   const initialized = useRef(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -125,7 +130,9 @@ const AiChatPage = () => {
     }
   };
 
-  // 처음 들어왔을 때: 홈에서 가져온 질문이 있으면 새 대화로 보내고, 없으면 최근 대화를 이어 보여준다.
+  // 처음 들어왔을 때 보여줄 대화를 정한다.
+  // - 홈에서 질문을 들고 왔거나 목록에서 새 대화를 눌렀으면 새 대화
+  // - 목록에서 대화방을 골랐으면 그 대화, 아니면 최근 대화를 이어 보여준다
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
@@ -134,21 +141,24 @@ const AiChatPage = () => {
       void sendMessage(initialMessage);
       return;
     }
+    if (startsNew) return;
 
-    const loadLatestConversation = async () => {
+    const loadConversation = async () => {
       try {
-        const latest = (await getConversations(0, 1)).items[0];
-        if (!latest) return;
+        const target = selectedConversationId
+          ? { conversationId: selectedConversationId, lastTurnNumber: 1 }
+          : (await getConversations(0, 1)).items[0];
+        if (!target) return;
         // 질문 전송이 실패해 비어 있는 방이면 새로 만들지 않고 그 방을 이어 쓴다.
-        if (latest.lastTurnNumber === 0) {
-          setConversationId(latest.conversationId);
+        if (target.lastTurnNumber === 0) {
+          setConversationId(target.conversationId);
           return;
         }
 
         // 최근 순번부터 오므로 뒤집어서 시간순으로 보여준다 (최근 50턴까지).
-        const turns = (await getConversationMessages(latest.conversationId))
+        const turns = (await getConversationMessages(target.conversationId))
           .items;
-        setConversationId(latest.conversationId);
+        setConversationId(target.conversationId);
         setMessages([
           welcomeMessage,
           ...[...turns].reverse().flatMap(turnToMessages),
@@ -160,7 +170,7 @@ const AiChatPage = () => {
         setIsLoadingHistory(false);
       }
     };
-    void loadLatestConversation();
+    void loadConversation();
   });
 
   useEffect(() => {
@@ -180,6 +190,7 @@ const AiChatPage = () => {
         isSending={isSending || isLoadingHistory}
         onBack={() => goBack()}
         onNewChat={startNewConversation}
+        onOpenList={() => navigate("/ai-chats")}
       />
       {isLoadingHistory ? (
         <p className="flex-1 px-4 py-5 text-center text-sm text-[#9ba1aa]">
