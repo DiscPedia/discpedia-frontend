@@ -43,6 +43,14 @@ const Header = () => {
         <div className="flex items-center gap-2 pr-2">
           <button
             type="button"
+            onClick={() => navigate("/ai-chat")}
+            className="flex h-8 items-center justify-center rounded-lg bg-black px-2.5 text-xs font-bold text-[#FFDC39]"
+            aria-label="AI에게 물어보기"
+          >
+            AI
+          </button>
+          <button
+            type="button"
             onClick={() => navigate("/notifications")}
             className="relative flex h-9 w-9 items-center justify-center rounded-full hover:bg-gray-100"
             aria-label={hasUnread ? "알림 (읽지 않은 알림 있음)" : "알림"}
