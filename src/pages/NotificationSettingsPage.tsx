@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 
 import backArrow from "../assets/backArrow.svg";
 import {
@@ -9,6 +8,7 @@ import {
   type NotificationToggleKey,
 } from "../apis/notification/notification";
 import SettingToggleRow from "../components/notification/SettingToggleRow";
+import { useGoBack } from "../hooks/useGoBack";
 
 /** key가 null이면 백엔드에 아직 없는 설정이다. 화면 구성은 지키되 '준비 중'으로 꺼 둔다. */
 type Row = {
@@ -74,7 +74,7 @@ const SECTIONS: { title: string; rows: Row[] }[] = [
 
 /** 알림 설정. 토글은 바로 저장된다. */
 const NotificationSettingsPage = () => {
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   const [settings, setSettings] = useState<NotificationSettings | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -111,7 +111,7 @@ const NotificationSettingsPage = () => {
         <button
           type="button"
           className="absolute left-4 top-1/2 z-10 -translate-y-1/2 p-1"
-          onClick={() => navigate(-1)}
+          onClick={() => goBack()}
           aria-label="뒤로 가기"
         >
           <img src={backArrow} alt="" className="h-6 w-6" />

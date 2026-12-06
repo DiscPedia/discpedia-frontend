@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getConcertRecord, updateConcertRecord, type ConcertRecord } from "../../apis/concert/concert";
+import { concertErrorMessage } from "../../apis/concert/errors";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
 import { concertDateLabel } from "../../components/concert/concertDate";
 import "./detail.css";
@@ -24,7 +25,7 @@ export default function ConcertDetailPage() {
     if (!Number.isInteger(recordId)) return;
     let active = true;
     getConcertRecord(recordId).then((result) => { if (active) setRecord(result); })
-      .catch(() => { if (active) setError("관람 기록을 불러오지 못했습니다."); })
+      .catch((cause) => { if (active) setError(concertErrorMessage(cause, "관람 기록을 불러오지 못했습니다.")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [recordId]);
@@ -35,8 +36,8 @@ export default function ConcertDetailPage() {
       setSaving(true);
       const updated = await updateConcertRecord(record.concertRecordId, { attendanceStatus: "ATTENDED" });
       setRecord(updated);
-    } catch {
-      setError("관람 상태를 변경하지 못했습니다.");
+    } catch (cause) {
+      setError(concertErrorMessage(cause, "관람 상태를 변경하지 못했습니다."));
     } finally {
       setSaving(false);
     }

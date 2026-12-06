@@ -2,10 +2,18 @@ interface Props {
   rating: number;
   totalReviews: number;
   distribution: { score: number; percent: number }[];
+  /** 이 앨범에 내가 쓴 리뷰가 있으면 '리뷰 수정하기'로 보여준다 */
+  hasMyReview?: boolean;
   onWriteReview?: () => void;
 }
 
-const ReviewSummary = ({ rating, totalReviews, distribution, onWriteReview }: Props) => {
+const ReviewSummary = ({
+  rating,
+  totalReviews,
+  distribution,
+  hasMyReview = false,
+  onWriteReview,
+}: Props) => {
   return (
     <section className="bg-white px-5 pb-5">
       <div className="flex items-center justify-between">
@@ -19,7 +27,7 @@ const ReviewSummary = ({ rating, totalReviews, distribution, onWriteReview }: Pr
           className="text-xs text-blue-500 bg-blue-50 px-3 py-1 rounded-full"
           onClick={onWriteReview}
         >
-          리뷰 작성하기
+          {hasMyReview ? "리뷰 수정하기" : "리뷰 작성하기"}
         </button>
       </div>
       <div className="mt-4 bg-gray-50 rounded-2xl p-4 flex gap-4">

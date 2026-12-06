@@ -6,9 +6,11 @@ import { createReview } from "../apis/review";
 import { StarRatingInput } from "../components/common/StarRatingInput";
 import backArrow from "../assets/backArrow.svg";
 import { getHighQualityCoverUrl } from "../util/imageUtil";
+import { useGoBack } from "../hooks/useGoBack";
 
 const WriteReviewPage = () => {
   const navigate = useNavigate();
+  const goBack = useGoBack();
   const location = useLocation();
   const { id } = useParams();
   const aladinItemId = Number(id);
@@ -82,7 +84,7 @@ const WriteReviewPage = () => {
       <header className="relative flex h-14 shrink-0 items-center border-b border-gray-100 px-4">
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={() => goBack()}
           className="absolute left-4 p-1"
           aria-label="뒤로 가기"
         >
@@ -116,7 +118,9 @@ const WriteReviewPage = () => {
           )}
         </div>
         <p className="mt-4 w-full truncate text-center text-base font-semibold text-gray-900">
-          {albumLoading ? "음반 정보를 불러오는 중..." : (album?.title ?? "음반 정보 없음")}
+          {albumLoading
+            ? "음반 정보를 불러오는 중..."
+            : (album?.title ?? "음반 정보 없음")}
         </p>
         <p className="mt-1 w-full truncate text-center text-sm text-gray-500">
           {album?.artistName ?? ""}

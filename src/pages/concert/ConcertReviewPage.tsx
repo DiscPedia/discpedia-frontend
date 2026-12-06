@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getConcertRecord, putConcertReview, type ConcertRecord } from "../../apis/concert/concert";
+import { concertErrorMessage } from "../../apis/concert/errors";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
 import { concertDateLabel } from "../../components/concert/concertDate";
 import "./review.css";
@@ -22,7 +23,7 @@ export default function ConcertReviewPage() {
       setRecord(result);
       setRating(result.review?.rating ?? 0);
       setContent(result.review?.content ?? "");
-    }).catch(() => { if (active) setError("공연 정보를 불러오지 못했습니다."); });
+    }).catch((cause) => { if (active) setError(concertErrorMessage(cause, "공연 정보를 불러오지 못했습니다.")); });
     return () => { active = false; };
   }, [recordId]);
 
@@ -38,8 +39,8 @@ export default function ConcertReviewPage() {
       setError("");
       await putConcertReview(recordId, { rating, content: content.trim() });
       navigate(`/concert-records/${recordId}`, { replace: true });
-    } catch {
-      setError("후기를 저장하지 못했습니다.");
+    } catch (cause) {
+      setError(concertErrorMessage(cause, "후기를 저장하지 못했습니다."));
     } finally {
       setSaving(false);
     }

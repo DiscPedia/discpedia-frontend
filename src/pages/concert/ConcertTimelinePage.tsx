@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getConcertRecords, type ConcertRecordSummary } from "../../apis/concert/concert";
+import { concertErrorMessage } from "../../apis/concert/errors";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
 import { concertDateLabel } from "../../components/concert/concertDate";
 import "./timeline.css";
@@ -19,8 +20,8 @@ export default function ConcertTimelinePage() {
       if (!active) return;
       setRecords((previous) => page === 0 ? result.items : [...previous, ...result.items]);
       setHasNext(result.hasNext);
-    }).catch(() => {
-      if (active) setError("관람 기록을 불러오지 못했습니다.");
+    }).catch((cause) => {
+      if (active) setError(concertErrorMessage(cause, "관람 기록을 불러오지 못했습니다."));
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [page]);

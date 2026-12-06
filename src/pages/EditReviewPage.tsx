@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { updateReview } from "../apis/review";
+import { findMyReview } from "../apis/mypage/myreview";
 import { StarRatingInput } from "../components/common/StarRatingInput";
 import backArrow from "../assets/backArrow.svg";
 import { getHighQualityCoverUrl } from "../util/imageUtil";
+import { useGoBack } from "../hooks/useGoBack";
 
 type EditReviewAlbumState = {
   aladinItemId?: number;
@@ -27,23 +29,55 @@ type EditReviewState = {
 
 const EditReviewPage = () => {
   const navigate = useNavigate();
+  const goBack = useGoBack();
   const location = useLocation();
   const { reviewId: reviewIdParam } = useParams();
   const state = (location.state as EditReviewState | null) ?? {};
   const reviewId = Number(reviewIdParam);
   const invalidReviewId = !Number.isFinite(reviewId);
-  const album = state.album;
+  const [album, setAlbum] = useState(state.album);
   const [rating, setRating] = useState(state.review?.rating ?? 0);
   const [content, setContent] = useState(state.review?.content ?? "");
+  // 새로고침 등으로 화면 상태 없이 들어오면 내 리뷰 목록에서 이 리뷰를 찾아 채운다
+  const needsLoad = !invalidReviewId && !state.review;
+  const [loadingReview, setLoadingReview] = useState(needsLoad);
+
+  useEffect(() => {
+    if (!needsLoad) return;
+    let ignore = false;
+    findMyReview((item) => item.reviewId === reviewId)
+      .then((found) => {
+        if (ignore || !found) return;
+        setRating(found.rating);
+        setContent(found.content);
+        setAlbum(
+          (prev) =>
+            prev ?? {
+              aladinItemId: found.album.albumId,
+              title: found.album.albumName,
+              artistName: found.album.artistName,
+              coverImageUrl: found.album.coverImageUrl,
+            },
+        );
+      })
+      .catch(console.error)
+      .finally(() => {
+        if (!ignore) setLoadingReview(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [needsLoad, reviewId]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const canSubmit = useMemo(
     () =>
       !invalidReviewId &&
+      !loadingReview &&
       !isSubmitting &&
       rating > 0 &&
       content.trim().length > 0,
-    [content, invalidReviewId, isSubmitting, rating],
+    [content, invalidReviewId, isSubmitting, loadingReview, rating],
   );
 
   const handleSubmit = async () => {
@@ -58,7 +92,7 @@ const EditReviewPage = () => {
       if (state.returnTo) {
         navigate(state.returnTo, { replace: true });
       } else {
-        navigate(-1);
+        goBack();
       }
     } catch {
       window.alert("리뷰 수정에 실패했습니다.");
@@ -72,7 +106,7 @@ const EditReviewPage = () => {
       <header className="relative flex h-14 shrink-0 items-center border-b border-gray-100 px-4">
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={() => goBack()}
           className="absolute left-4 p-1"
           aria-label="뒤로 가기"
         >
