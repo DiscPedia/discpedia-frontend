@@ -12,6 +12,8 @@ const MESSAGES: Record<string, string> = {
   ARTIST_NOT_FOUND: "선택한 아티스트를 찾지 못했어요. 다시 선택해 주세요.",
   CONCERT_RECORD_NOT_FOUND: "관람 기록을 찾을 수 없어요. 삭제되었을 수 있어요.",
   RESOURCE_ACCESS_DENIED: "이 관람 기록에 접근할 수 없어요.",
+  KOPIS_UNAVAILABLE: "공연 정보를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.",
+  KOPIS_NOT_CONFIGURED: "공연 정보 조회를 준비 중이에요. 관람 기록은 직접 등록할 수 있어요.",
 };
 
 /**
