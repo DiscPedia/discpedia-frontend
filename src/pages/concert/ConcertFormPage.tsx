@@ -1,16 +1,24 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { createConcertRecord, getConcertRecord, updateConcertRecord, type AttendanceStatus, type ConcertRecord } from "../../apis/concert/concert";
 import { concertErrorMessage } from "../../apis/concert/errors";
-import { ApiError } from "../../apis/auth/ApiService";
+import { getPerformance, type PerformanceDetail } from "../../apis/concert/performance";
 import { searchArtists, type Artist } from "../../apis/recommand/artist";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
+import { PerformanceInfo } from "../../components/concert/PerformanceInfo";
 import "./form.css";
 
 export default function ConcertFormPage() {
-  const navigate = useNavigate();
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const recordId = id ? Number(id) : null;
+  const kopisId = id ? null : searchParams.get("kopisId");
+
+  return <ConcertForm key={id ? `record:${id}` : `performance:${kopisId ?? ""}`} recordId={recordId} kopisId={kopisId} />;
+}
+
+function ConcertForm({ recordId, kopisId }: { recordId: number | null; kopisId: string | null }) {
+  const navigate = useNavigate();
   const [status, setStatus] = useState<AttendanceStatus>("PLANNED");
   const [artistName, setArtistName] = useState("");
   const [artistOptions, setArtistOptions] = useState<Artist[]>([]);
@@ -22,9 +30,12 @@ export default function ConcertFormPage() {
   const [startTime, setStartTime] = useState("");
   const [seat, setSeat] = useState("");
   const [posterImageUrl, setPosterImageUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(Boolean(recordId));
+  const [loading, setLoading] = useState(Boolean(recordId || kopisId));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [performance, setPerformance] = useState<PerformanceDetail | null>(null);
+  const [performanceError, setPerformanceError] = useState("");
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     if (!recordId) return;
@@ -47,6 +58,21 @@ export default function ConcertFormPage() {
   }, [recordId]);
 
   useEffect(() => {
+    if (!kopisId) return;
+    let active = true;
+    getPerformance(kopisId).then((result) => {
+      if (!active) return;
+      setPerformance(result);
+      setConcertName(result.concertName);
+      setVenue(result.venue ?? "");
+      setPosterImageUrl(result.posterImageUrl);
+    }).catch((cause) => {
+      if (active) setPerformanceError(concertErrorMessage(cause, "공연 정보를 불러오지 못했습니다."));
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [kopisId, retry]);
+
+  useEffect(() => {
     if (!artistName.trim()) return;
     let active = true;
     const timer = window.setTimeout(() => {
@@ -61,19 +87,6 @@ export default function ConcertFormPage() {
     setArtistName(value);
     if (!value.trim()) setArtistOptions([]);
     setArtistId(artistOptions.find((artist) => artist.name === value)?.id ?? null);
-  }
-
-  function choosePoster(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (file.size > 1_500_000) {
-      setError("포스터 이미지는 1.5MB 이하로 선택해 주세요.");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => { if (typeof reader.result === "string") setPosterImageUrl(reader.result); };
-    reader.onerror = () => setError("이미지를 읽지 못했습니다.");
-    reader.readAsDataURL(file);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -96,11 +109,7 @@ export default function ConcertFormPage() {
         : await createConcertRecord(data);
       navigate(`/concert-records/${record.concertRecordId}`, { replace: true });
     } catch (cause) {
-      // 포스터 업로드 API가 아직 없어 기기에서 고른 이미지(data: 주소)는 서버가 400으로 거절한다
-      const posterRejected = cause instanceof ApiError && cause.status === 400 && posterImageUrl?.startsWith("data:");
-      setError(posterRejected
-        ? "포스터 이미지 업로드는 아직 준비 중이에요. 포스터 없이 저장해 주세요."
-        : concertErrorMessage(cause, "관람 기록을 저장하지 못했습니다."));
+      setError(concertErrorMessage(cause, "관람 기록을 저장하지 못했습니다."));
     } finally {
       setSaving(false);
     }
@@ -108,9 +117,16 @@ export default function ConcertFormPage() {
 
   return (
     <ConcertScaffold title={recordId ? "관람 기록 수정" : "관람 기록 등록"} onBack={() => navigate(recordId ? `/concert-records/${recordId}` : "/concert-records")}
-      bottomAction={<button className="concert-primary" type="submit" form="concert-record-form" disabled={saving || loading}>{saving ? "저장 중..." : "관람 기록 저장"}</button>}>
-      {loading ? <p className="concert-hint">기록을 불러오는 중...</p> : (
+      bottomAction={<button className="concert-primary" type="submit" form="concert-record-form" disabled={saving || loading || Boolean(performanceError)}>{saving ? "저장 중..." : "관람 기록 저장"}</button>}>
+      {loading ? <p className="concert-hint">{kopisId ? "공연 정보를 불러오는 중..." : "기록을 불러오는 중..."}</p> : performanceError ? (
+        <section className="concert-performance-error concert-card">
+          <p className="concert-error" role="alert">{performanceError}</p>
+          <button type="button" onClick={() => { setPerformanceError(""); setLoading(true); setRetry((value) => value + 1); }}>다시 시도</button>
+          <Link to="/concert-records/new">직접 등록</Link>
+        </section>
+      ) : (
         <form id="concert-record-form" className="concert-form" onSubmit={submit}>
+          {performance && <PerformanceInfo performance={performance} />}
           <div className="concert-status-switch" role="group" aria-label="관람 상태">
             <button type="button" className={status === "PLANNED" ? "selected" : ""} onClick={() => setStatus("PLANNED")}>관람 예정</button>
             <button type="button" className={status === "ATTENDED" ? "selected" : ""} onClick={() => setStatus("ATTENDED")}>다녀옴</button>
@@ -125,8 +141,7 @@ export default function ConcertFormPage() {
           <label>공연장 *<input value={venue} onChange={(event) => setVenue(event.target.value)} placeholder="공연장 이름 입력" required /></label>
           <div className="concert-form-row"><label>회차<input value={sessionLabel} onChange={(event) => setSessionLabel(event.target.value)} placeholder="예: 2회차" /></label><label>시작 시간<input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} /></label></div>
           <label>좌석<input value={seat} onChange={(event) => setSeat(event.target.value)} placeholder="예: 2층 B구역 12열 8번" /></label>
-          <label>포스터<span className="concert-file-input"><input type="file" accept="image/*" onChange={choosePoster} />{posterImageUrl ? "이미지 선택됨 · 다시 선택" : "이미지 선택 (선택)"}</span></label>
-          {posterImageUrl && <img className="concert-form-poster" src={posterImageUrl} alt="선택한 공연 포스터" />}
+          {posterImageUrl && <div className="concert-form-poster-field"><span>포스터</span><img className="concert-form-poster" src={posterImageUrl} alt="선택한 공연 포스터" /><button type="button" onClick={() => setPosterImageUrl(null)}>포스터 제외</button></div>}
           <p className="concert-hint">* 필수 항목 · 나머지는 선택 사항이에요.</p>
           {error && <p className="concert-error" role="alert">{error}</p>}
         </form>
