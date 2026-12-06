@@ -3,11 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { createConcertRecord, getConcertRecord, updateConcertRecord, type AttendanceStatus, type ConcertRecord } from "../../apis/concert/concert";
 import { searchArtists, type Artist } from "../../apis/recommand/artist";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
-import { mockConcertArtists } from "../../mocks/concert/fixtures";
 import "./form.css";
-
-const mocksEnabled = import.meta.env.VITE_ENABLE_CONCERT_MOCKS === "true" ||
-  (import.meta.env.DEV && import.meta.env.VITE_ENABLE_CONCERT_MOCKS !== "false");
 
 export default function ConcertFormPage() {
   const navigate = useNavigate();
@@ -15,9 +11,7 @@ export default function ConcertFormPage() {
   const recordId = id ? Number(id) : null;
   const [status, setStatus] = useState<AttendanceStatus>("PLANNED");
   const [artistName, setArtistName] = useState("");
-  const [artistOptions, setArtistOptions] = useState<Artist[]>(() => mocksEnabled
-    ? mockConcertArtists.map((artist) => ({ id: artist.artistId, name: artist.name, initial: "", subName: "" }))
-    : []);
+  const [artistOptions, setArtistOptions] = useState<Artist[]>([]);
   const [artistId, setArtistId] = useState<number | null>(null);
   const [concertName, setConcertName] = useState("");
   const [concertDate, setConcertDate] = useState("");
@@ -51,7 +45,7 @@ export default function ConcertFormPage() {
   }, [recordId]);
 
   useEffect(() => {
-    if (mocksEnabled || !artistName.trim()) return;
+    if (!artistName.trim()) return;
     let active = true;
     const timer = window.setTimeout(() => {
       searchArtists({ q: artistName, size: 10 }).then((results) => {
@@ -63,7 +57,7 @@ export default function ConcertFormPage() {
 
   function changeArtist(value: string) {
     setArtistName(value);
-    if (!value.trim() && !mocksEnabled) setArtistOptions([]);
+    if (!value.trim()) setArtistOptions([]);
     setArtistId(artistOptions.find((artist) => artist.name === value)?.id ?? null);
   }
 
