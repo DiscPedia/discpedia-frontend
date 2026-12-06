@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Logo from "../../assets/common/Logo.svg";
 import AlarmIcon from "../../assets/alarm.svg";
-import SettingIcon from "../../assets/setting.svg";
 import { getUnreadCount } from "../../apis/notification/notification";
 
 const Header = () => {
@@ -34,8 +33,7 @@ const Header = () => {
             type="button"
             onClick={() => navigate("/home", { replace: true })}
           >
-            {/* 380px보다 좁은 화면에서는 오른쪽 버튼 3개가 들어가도록 로고 글자를 줄인다 */}
-            <h1 className="font-['Raleway'] text-[32px] leading-none tracking-tight min-[380px]:text-[38px]">
+            <h1 className="font-['Raleway'] text-[38px] leading-none tracking-tight">
               <span className="text-[#FFD700] font-light">Disc</span>
               <span className="text-[#111111] font-light">Pedia</span>
             </h1>
@@ -60,14 +58,6 @@ const Header = () => {
             {hasUnread && (
               <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ED732E]" />
             )}
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("/myPage")}
-            className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-gray-100"
-            aria-label="settings"
-          >
-            <img src={SettingIcon} alt="" className="h-11 w-11" />
           </button>
         </div>
       </div>
