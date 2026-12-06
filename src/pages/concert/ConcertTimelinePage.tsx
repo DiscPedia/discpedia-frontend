@@ -10,22 +10,31 @@ import "./timeline.css";
 export default function ConcertTimelinePage() {
   const navigate = useNavigate();
   const [records, setRecords] = useState<ConcertRecordSummary[]>([]);
-  const [page, setPage] = useState(0);
+  const [request, setRequest] = useState({ page: 0 });
+  const [totalItems, setTotalItems] = useState(0);
   const [hasNext, setHasNext] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    getConcertRecords(page).then((result) => {
+    getConcertRecords(request.page).then((result) => {
       if (!active) return;
-      setRecords((previous) => page === 0 ? result.items : [...previous, ...result.items]);
+      setRecords((previous) => request.page === 0 ? result.items : [...previous, ...result.items]);
+      setTotalItems(result.totalItems);
       setHasNext(result.hasNext);
     }).catch((cause) => {
       if (active) setError(concertErrorMessage(cause, "관람 기록을 불러오지 못했습니다."));
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [page]);
+  }, [request]);
+
+  function loadPage(page: number) {
+    if (loading) return;
+    setError("");
+    setLoading(true);
+    setRequest({ page });
+  }
 
   const planned = records.filter((record) => record.attendanceStatus === "PLANNED");
   const attended = records.filter((record) => record.attendanceStatus === "ATTENDED");
@@ -45,14 +54,14 @@ export default function ConcertTimelinePage() {
   return (
     <ConcertScaffold title="관람 기록" footer="navigation" onBack={() => navigate("/myPage")} action={{ label: "+ 등록", onClick: () => navigate("/concert-records/new") }}>
       <PerformanceSearchSection />
-      <div className="concert-list-heading"><h2>나의 콘서트</h2><span>{records.length}개의 기록</span></div>
-      {loading && page === 0 ? <p className="concert-hint">기록을 불러오는 중...</p> : null}
+      <div className="concert-list-heading"><h2>나의 콘서트</h2><span>{totalItems}개의 기록</span></div>
+      {loading && request.page === 0 ? <p className="concert-hint">기록을 불러오는 중...</p> : null}
       {error ? <p className="concert-error" role="alert">{error}</p> : null}
       {!loading && !error && records.length === 0 ? <p className="concert-card concert-empty">첫 콘서트 관람 기록을 등록해 보세요.</p> : null}
       {planned.length > 0 && <section className="concert-list-section"><h3>다가오는 공연</h3>{cards(planned)}</section>}
       {attended.length > 0 && <section className="concert-list-section"><h3>다녀온 공연</h3>{cards(attended)}</section>}
       {records.length > 0 && <p className="concert-list-note">내 관람 기록은 나만 볼 수 있어요.</p>}
-      {hasNext && <button type="button" className="concert-list-more" onClick={() => { setLoading(true); setPage((value) => value + 1); }}>기록 더 보기</button>}
+      {(error || hasNext) && <button type="button" className="concert-list-more" disabled={loading} onClick={() => loadPage(error ? request.page : request.page + 1)}>{loading ? "불러오는 중..." : error ? "다시 시도" : "기록 더 보기"}</button>}
     </ConcertScaffold>
   );
 }

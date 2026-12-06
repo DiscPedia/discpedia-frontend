@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getConcertRecord, updateConcertRecord, type ConcertRecord } from "../../apis/concert/concert";
+import { deleteConcertRecord, getConcertRecord, updateConcertRecord, type ConcertRecord } from "../../apis/concert/concert";
 import { concertErrorMessage } from "../../apis/concert/errors";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
 import { concertDateLabel } from "../../components/concert/concertDate";
@@ -15,29 +15,46 @@ function concertTimeLabel(value: string | null): string {
 export default function ConcertDetailPage() {
   const { id } = useParams();
   const recordId = Number(id);
+  const validId = Number.isSafeInteger(recordId) && recordId > 0;
   const navigate = useNavigate();
   const [record, setRecord] = useState<ConcertRecord | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(validId);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(validId ? "" : "올바르지 않은 관람 기록 주소예요.");
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    if (!Number.isInteger(recordId)) return;
+    if (!validId) return;
     let active = true;
     getConcertRecord(recordId).then((result) => { if (active) setRecord(result); })
       .catch((cause) => { if (active) setError(concertErrorMessage(cause, "관람 기록을 불러오지 못했습니다.")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [recordId]);
+  }, [recordId, validId, retry]);
 
   async function markAttended() {
-    if (!record) return;
+    if (!record || saving) return;
     try {
       setSaving(true);
+      setError("");
       const updated = await updateConcertRecord(record.concertRecordId, { attendanceStatus: "ATTENDED" });
       setRecord(updated);
     } catch (cause) {
       setError(concertErrorMessage(cause, "관람 상태를 변경하지 못했습니다."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function removeRecord() {
+    if (!record || saving || !window.confirm("관람 기록을 삭제할까요? 후기와 셋리스트도 함께 삭제돼요.")) return;
+    try {
+      setSaving(true);
+      setError("");
+      await deleteConcertRecord(record.concertRecordId);
+      navigate("/concert-records", { replace: true });
+    } catch (cause) {
+      setError(concertErrorMessage(cause, "관람 기록을 삭제하지 못했습니다."));
     } finally {
       setSaving(false);
     }
@@ -50,6 +67,7 @@ export default function ConcertDetailPage() {
       footer={record?.attendanceStatus === "ATTENDED" ? "private" : "none"}>
       {loading && <p className="concert-hint">기록을 불러오는 중...</p>}
       {error && <p className="concert-error" role="alert">{error}</p>}
+      {!record && !loading && validId && error && <button type="button" className="concert-list-more" onClick={() => { setError(""); setLoading(true); setRetry((value) => value + 1); }}>다시 시도</button>}
       {record?.attendanceStatus === "PLANNED" && <>
         <section className="concert-detail-hero concert-card">
           {record.posterImageUrl ? <img className="concert-poster" src={record.posterImageUrl} alt={`${record.concertName} 포스터`} /> : <div className="concert-poster concert-poster-empty">포스터</div>}
@@ -83,6 +101,7 @@ export default function ConcertDetailPage() {
           {record.setlist.length ? <ol className="concert-setlist-preview">{record.setlist.map((track) => <li key={track.order}><span>{String(track.order).padStart(2, "0")}</span>{track.title}</li>)}</ol> : <p className="concert-hint">기억나는 연주곡을 기록해 보세요.</p>}
         </section>
       </>}
+      {record && <button type="button" className="concert-delete-button" disabled={saving} onClick={removeRecord}>관람 기록 삭제</button>}
     </ConcertScaffold>
   );
 }

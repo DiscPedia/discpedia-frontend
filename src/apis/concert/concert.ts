@@ -66,7 +66,9 @@ export type UpdateConcertRecordRequest = Partial<
   Partial<{ artistId: number | null; artistName: string | null }>;
 
 export type PutConcertReviewRequest = Pick<ConcertReview, "rating" | "content">;
-export type PutConcertSetlistRequest = { tracks: SetlistTrack[] };
+export type PutConcertSetlistRequest = {
+  tracks: (Omit<SetlistTrack, "artistName"> & { artistName: string | null })[];
+};
 
 const BASE = "/api/v1/concert-records";
 
