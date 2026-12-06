@@ -11,8 +11,13 @@ import "./form.css";
 export default function ConcertFormPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const recordId = id ? Number(id) : null;
   const kopisId = id ? null : searchParams.get("kopisId");
+
+  if (id && (recordId === null || !Number.isSafeInteger(recordId) || recordId <= 0)) {
+    return <ConcertScaffold title="관람 기록 수정" onBack={() => navigate("/concert-records")}><p className="concert-error" role="alert">올바르지 않은 관람 기록 주소예요.</p></ConcertScaffold>;
+  }
 
   return <ConcertForm key={id ? `record:${id}` : `performance:${kopisId ?? ""}`} recordId={recordId} kopisId={kopisId} />;
 }
@@ -34,7 +39,7 @@ function ConcertForm({ recordId, kopisId }: { recordId: number | null; kopisId: 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [performance, setPerformance] = useState<PerformanceDetail | null>(null);
-  const [performanceError, setPerformanceError] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
@@ -52,10 +57,10 @@ function ConcertForm({ recordId, kopisId }: { recordId: number | null; kopisId: 
       setStartTime(record.startTime ?? "");
       setSeat(record.seat ?? "");
       setPosterImageUrl(record.posterImageUrl);
-    }).catch((cause) => { if (active) setError(concertErrorMessage(cause, "관람 기록을 불러오지 못했습니다.")); })
+    }).catch((cause) => { if (active) setLoadError(concertErrorMessage(cause, "관람 기록을 불러오지 못했습니다.")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [recordId]);
+  }, [recordId, retry]);
 
   useEffect(() => {
     if (!kopisId) return;
@@ -67,7 +72,7 @@ function ConcertForm({ recordId, kopisId }: { recordId: number | null; kopisId: 
       setVenue(result.venue ?? "");
       setPosterImageUrl(result.posterImageUrl);
     }).catch((cause) => {
-      if (active) setPerformanceError(concertErrorMessage(cause, "공연 정보를 불러오지 못했습니다."));
+      if (active) setLoadError(concertErrorMessage(cause, "공연 정보를 불러오지 못했습니다."));
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [kopisId, retry]);
@@ -91,6 +96,7 @@ function ConcertForm({ recordId, kopisId }: { recordId: number | null; kopisId: 
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving || loading || loadError) return;
     setError("");
     if (!artistName.trim() || !concertName.trim() || !concertDate || !venue.trim()) {
       setError("필수 항목을 모두 입력해 주세요.");
@@ -117,12 +123,12 @@ function ConcertForm({ recordId, kopisId }: { recordId: number | null; kopisId: 
 
   return (
     <ConcertScaffold title={recordId ? "관람 기록 수정" : "관람 기록 등록"} onBack={() => navigate(recordId ? `/concert-records/${recordId}` : "/concert-records")}
-      bottomAction={<button className="concert-primary" type="submit" form="concert-record-form" disabled={saving || loading || Boolean(performanceError)}>{saving ? "저장 중..." : "관람 기록 저장"}</button>}>
-      {loading ? <p className="concert-hint">{kopisId ? "공연 정보를 불러오는 중..." : "기록을 불러오는 중..."}</p> : performanceError ? (
+      bottomAction={<button className="concert-primary" type="submit" form="concert-record-form" disabled={saving || loading || Boolean(loadError)}>{saving ? "저장 중..." : "관람 기록 저장"}</button>}>
+      {loading ? <p className="concert-hint">{kopisId ? "공연 정보를 불러오는 중..." : "기록을 불러오는 중..."}</p> : loadError ? (
         <section className="concert-performance-error concert-card">
-          <p className="concert-error" role="alert">{performanceError}</p>
-          <button type="button" onClick={() => { setPerformanceError(""); setLoading(true); setRetry((value) => value + 1); }}>다시 시도</button>
-          <Link to="/concert-records/new">직접 등록</Link>
+          <p className="concert-error" role="alert">{loadError}</p>
+          <button type="button" onClick={() => { setLoadError(""); setLoading(true); setRetry((value) => value + 1); }}>다시 시도</button>
+          <Link to={recordId ? "/concert-records" : "/concert-records/new"}>{recordId ? "목록으로" : "직접 등록"}</Link>
         </section>
       ) : (
         <form id="concert-record-form" className="concert-form" onSubmit={submit}>
@@ -132,15 +138,15 @@ function ConcertForm({ recordId, kopisId }: { recordId: number | null; kopisId: 
             <button type="button" className={status === "ATTENDED" ? "selected" : ""} onClick={() => setStatus("ATTENDED")}>다녀옴</button>
           </div>
           <label>아티스트 *
-            <input list="concert-artist-options" value={artistName} onChange={(event) => changeArtist(event.target.value)} placeholder="아티스트 검색 또는 이름 직접 입력" required />
+            <input list="concert-artist-options" value={artistName} maxLength={100} onChange={(event) => changeArtist(event.target.value)} placeholder="아티스트 검색 또는 이름 직접 입력" required />
             <datalist id="concert-artist-options">{artistOptions.map((artist) => <option key={artist.id} value={artist.name} />)}</datalist>
           </label>
           <p className="concert-form-help">목록에 없다면 이름을 직접 입력하세요.</p>
-          <label>공연명 *<input value={concertName} onChange={(event) => setConcertName(event.target.value)} placeholder="공연명을 입력해 주세요" required /></label>
+          <label>공연명 *<input value={concertName} maxLength={200} onChange={(event) => setConcertName(event.target.value)} placeholder="공연명을 입력해 주세요" required /></label>
           <label>관람 날짜 *<input type="date" value={concertDate} onChange={(event) => setConcertDate(event.target.value)} required /></label>
-          <label>공연장 *<input value={venue} onChange={(event) => setVenue(event.target.value)} placeholder="공연장 이름 입력" required /></label>
-          <div className="concert-form-row"><label>회차<input value={sessionLabel} onChange={(event) => setSessionLabel(event.target.value)} placeholder="예: 2회차" /></label><label>시작 시간<input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} /></label></div>
-          <label>좌석<input value={seat} onChange={(event) => setSeat(event.target.value)} placeholder="예: 2층 B구역 12열 8번" /></label>
+          <label>공연장 *<input value={venue} maxLength={200} onChange={(event) => setVenue(event.target.value)} placeholder="공연장 이름 입력" required /></label>
+          <div className="concert-form-row"><label>회차<input value={sessionLabel} maxLength={100} onChange={(event) => setSessionLabel(event.target.value)} placeholder="예: 2회차" /></label><label>시작 시간<input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} /></label></div>
+          <label>좌석<input value={seat} maxLength={200} onChange={(event) => setSeat(event.target.value)} placeholder="예: 2층 B구역 12열 8번" /></label>
           {posterImageUrl && <div className="concert-form-poster-field"><span>포스터</span><img className="concert-form-poster" src={posterImageUrl} alt="선택한 공연 포스터" /><button type="button" onClick={() => setPosterImageUrl(null)}>포스터 제외</button></div>}
           <p className="concert-hint">* 필수 항목 · 나머지는 선택 사항이에요.</p>
           {error && <p className="concert-error" role="alert">{error}</p>}
