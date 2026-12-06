@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 
 import type { AiRecommendationCard } from "../../apis/ai/recommendation";
-import Logo from "../../assets/common/Logo.svg";
+import Logo from "../../assets/logo.svg";
 import AiRecommendationList from "./AiRecommendationList";
 
 export type AiChatMessage = {
@@ -53,7 +53,8 @@ const AiChatMessages = ({
           >
             {message.role === "assistant" && (
               <div className="flex h-10 w-[72px] shrink-0 items-center justify-center rounded-full bg-white px-2 shadow-sm">
-                <img src={Logo} alt="DiscPedia" className="h-auto w-full" />
+                {/* 모바일 앱과 같은 글자 로고 */}
+                <img src={Logo} alt="DiscPedia" className="h-2.5 w-14" />
               </div>
             )}
             <div
