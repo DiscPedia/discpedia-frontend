@@ -1,10 +1,29 @@
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import Logo from "../../assets/common/Logo.svg";
 import AlarmIcon from "../../assets/alarm.svg";
 import SettingIcon from "../../assets/setting.svg";
+import { getUnreadCount } from "../../apis/notification/notification";
 
 const Header = () => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [hasUnread, setHasUnread] = useState(false);
+
+  // 탭을 옮길 때마다(알림 화면에서 돌아올 때 포함) 안 읽은 알림이 있는지 다시 확인한다.
+  useEffect(() => {
+    let cancelled = false;
+    getUnreadCount()
+      .then((count) => {
+        if (!cancelled) setHasUnread(count > 0);
+      })
+      .catch(() => {
+        // 알림 수를 못 불러와도 헤더는 그대로 쓴다.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
 
   return (
     <div className="flex h-16 w-full items-center justify-between bg-white px-2">
@@ -24,10 +43,14 @@ const Header = () => {
         <div className="flex items-center gap-2 pr-2">
           <button
             type="button"
-            className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-gray-100"
-            aria-label="notification"
+            onClick={() => navigate("/notifications")}
+            className="relative flex h-9 w-9 items-center justify-center rounded-full hover:bg-gray-100"
+            aria-label={hasUnread ? "알림 (읽지 않은 알림 있음)" : "알림"}
           >
             <img src={AlarmIcon} alt="alarm" />
+            {hasUnread && (
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#ED732E]" />
+            )}
           </button>
           <button
             type="button"
