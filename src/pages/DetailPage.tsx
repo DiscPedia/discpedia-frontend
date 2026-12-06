@@ -24,6 +24,7 @@ import ReviewList from "../components/detail/ReviewList";
 import ReviewSummary from "../components/detail/ReviewSummary";
 import SpecList from "../components/detail/SpecList";
 import { getMe } from "../apis/mypage/mypage";
+import { ApiError } from "../apis/auth/ApiService";
 
 const formatDate = (value: string) => value.replaceAll("-", ".");
 
@@ -53,7 +54,10 @@ const DetailPage = () => {
   const [album, setAlbum] = useState<AlbumDetail | null>(null);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // 상세 정보를 못 불러왔을 때의 에러. ApiError면 화면에 상태 코드를 보여준다.
+  const [loadError, setLoadError] = useState<unknown>(null);
+  // "다시 시도"를 누를 때마다 올려서 상세 정보를 다시 불러온다.
+  const [reloadCount, setReloadCount] = useState(0);
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [reviewsError, setReviewsError] = useState<string | null>(null);
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -72,7 +76,7 @@ const DetailPage = () => {
     const loadAlbum = async () => {
       try {
         setLoading(true);
-        setError(null);
+        setLoadError(null);
 
         const [albumData, wishlistData, meData] = await Promise.all([
           getAlbumDetail(aladinItemId),
@@ -93,9 +97,9 @@ const DetailPage = () => {
           setWishlistAlbumId(wishlistItem?.album.albumId ?? null);
           setCurrentUserId(meData.subject);
         }
-      } catch {
+      } catch (loadFailure) {
         if (!ignore) {
-          setError("Failed to load album detail");
+          setLoadError(loadFailure);
         }
       } finally {
         if (!ignore) {
@@ -109,7 +113,7 @@ const DetailPage = () => {
     return () => {
       ignore = true;
     };
-  }, [aladinItemId, invalidAlbumId]);
+  }, [aladinItemId, invalidAlbumId, reloadCount]);
 
   useEffect(() => {
     if (invalidAlbumId) {
@@ -306,12 +310,30 @@ const DetailPage = () => {
     }
   };
 
-  if (invalidAlbumId || error) {
+  if (invalidAlbumId || loadError) {
+    const status = loadError instanceof ApiError ? loadError.status : undefined;
+
     return (
       <main className="flex-1 w-full bg-[#F5F5F5]">
         <DetailHeader onBack={() => navigate(-1)} />
-        <div className="px-5 pt-20 text-center text-sm text-gray-500">
-          음반 상세 정보를 불러오지 못했습니다.
+        <div className="flex flex-col items-center px-5 pt-20 text-center">
+          <p className="text-sm text-gray-500">
+            음반 상세 정보를 불러오지 못했습니다.
+          </p>
+          {status !== undefined && (
+            <p className="mt-1 text-xs text-gray-400">오류 코드 {status}</p>
+          )}
+          {/* 잘못된 주소(id)는 다시 불러와도 같으므로 재시도 버튼을 두지 않는다 */}
+          {!invalidAlbumId && (
+            <button
+              type="button"
+              onClick={() => setReloadCount((count) => count + 1)}
+              disabled={loading}
+              className="mt-5 h-10 rounded-2xl bg-black px-5 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {loading ? "불러오는 중…" : "다시 시도"}
+            </button>
+          )}
         </div>
       </main>
     );

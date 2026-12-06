@@ -23,6 +23,8 @@ import CollectionDetailPage from "./pages/CollectionDetailPage";
 import EditReviewPage from "./pages/EditReviewPage";
 import WriteReviewPage from "./pages/WriteReviewPage";
 import AiChatPage from "./pages/AiChatPage";
+import NotificationsPage from "./pages/NotificationsPage";
+import NotificationSettingsPage from "./pages/NotificationSettingsPage";
 import ConcertTimelinePage from "./pages/concert/ConcertTimelinePage";
 import ConcertFormPage from "./pages/concert/ConcertFormPage";
 import ConcertDetailPage from "./pages/concert/ConcertDetailPage";
@@ -66,6 +68,14 @@ const router = createBrowserRouter([
       {
         path: "/ai-chat",
         element: <AiChatPage />,
+      },
+      {
+        path: "/notifications",
+        element: <NotificationsPage />,
+      },
+      {
+        path: "/notification-settings",
+        element: <NotificationSettingsPage />,
       },
       {
         path: "/myReview",
