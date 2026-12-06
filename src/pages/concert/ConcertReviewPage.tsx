@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getConcertRecord, putConcertReview, type ConcertRecord } from "../../apis/concert/concert";
+import { deleteConcertReview, getConcertRecord, putConcertReview, type ConcertRecord } from "../../apis/concert/concert";
 import { concertErrorMessage } from "../../apis/concert/errors";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
 import { concertDateLabel } from "../../components/concert/concertDate";
@@ -9,14 +9,16 @@ import "./review.css";
 export default function ConcertReviewPage() {
   const { id } = useParams();
   const recordId = Number(id);
+  const validId = Number.isSafeInteger(recordId) && recordId > 0;
   const navigate = useNavigate();
   const [record, setRecord] = useState<ConcertRecord | null>(null);
   const [rating, setRating] = useState(0);
   const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(validId ? "" : "올바르지 않은 관람 기록 주소예요.");
 
   useEffect(() => {
+    if (!validId) return;
     let active = true;
     getConcertRecord(recordId).then((result) => {
       if (!active) return;
@@ -25,13 +27,17 @@ export default function ConcertReviewPage() {
       setContent(result.review?.content ?? "");
     }).catch((cause) => { if (active) setError(concertErrorMessage(cause, "공연 정보를 불러오지 못했습니다.")); });
     return () => { active = false; };
-  }, [recordId]);
+  }, [recordId, validId]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!record || record.attendanceStatus !== "ATTENDED") return;
+    if (!record || saving || record.attendanceStatus !== "ATTENDED") return;
     if (rating < 1 || !content.trim()) {
       setError("별점과 후기를 입력해 주세요.");
+      return;
+    }
+    if (Array.from(content.trim()).length > 5000) {
+      setError("후기는 5,000자 이내로 입력해 주세요.");
       return;
     }
     try {
@@ -46,8 +52,22 @@ export default function ConcertReviewPage() {
     }
   }
 
+  async function removeReview() {
+    if (!record?.review || saving || !window.confirm("관람 후기를 삭제할까요?")) return;
+    try {
+      setSaving(true);
+      setError("");
+      await deleteConcertReview(recordId);
+      navigate(`/concert-records/${recordId}`, { replace: true });
+    } catch (cause) {
+      setError(concertErrorMessage(cause, "후기를 삭제하지 못했습니다."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
-    <ConcertScaffold title="관람 후기 작성" onBack={() => navigate(`/concert-records/${recordId}`)}
+    <ConcertScaffold title={record?.review ? "관람 후기 수정" : "관람 후기 작성"} onBack={() => navigate(validId ? `/concert-records/${recordId}` : "/concert-records")}
       bottomAction={<button type="submit" form="concert-review-form" className="concert-primary" disabled={saving || !record || record.attendanceStatus !== "ATTENDED"}>{saving ? "저장 중..." : "후기 저장"}</button>}>
       {record && <form id="concert-review-form" onSubmit={submit} className="concert-review-form">
         <div className="concert-review-summary concert-card"><strong>{record.concertName}</strong><span>{record.artist.name} · {concertDateLabel(record.concertDate)} · {record.venue}</span></div>
@@ -57,7 +77,8 @@ export default function ConcertReviewPage() {
           <p className="concert-review-score">{rating.toFixed(1)} / 5.0</p>
           <label htmlFor="concert-review-text">관람 후기</label>
           <textarea id="concert-review-text" value={content} onChange={(event) => setContent(event.target.value)} placeholder="공연에서 기억에 남은 순간을 적어 주세요." />
-          <p className="concert-hint">후기는 나만 볼 수 있어요.</p>
+          <p className="concert-hint">{Array.from(content).length.toLocaleString()} / 5,000자 · 후기는 나만 볼 수 있어요.</p>
+          {record.review && <button type="button" className="concert-delete-button" disabled={saving} onClick={removeReview}>후기 삭제</button>}
         </> : <p className="concert-error">관람 완료한 공연에 후기를 작성할 수 있어요.</p>}
         {error && <p className="concert-error" role="alert">{error}</p>}
       </form>}

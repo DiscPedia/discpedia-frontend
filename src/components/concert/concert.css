@@ -19,5 +19,7 @@
 .concert-primary { min-height: 48px; border-radius: 10px; background: #111827; color: white; font-size: 15px; font-weight: 700; text-align: center; }
 .concert-primary:disabled { opacity: .5; cursor: not-allowed; }
 .concert-error { color: #b42318; font-size: 13px; }
+.concert-delete-button { display: block; min-height: 44px; margin: 16px auto 0; padding: 8px 16px; color: #111827; font-size: 13px; font-weight: 600; cursor: pointer; }
+.concert-delete-button:disabled, .concert-list-more:disabled { opacity: .5; cursor: not-allowed; }
 .concert-action-footer { flex: none; padding: 4px 16px; background: white; }
 .concert-action-footer .concert-primary { width: 100%; }
