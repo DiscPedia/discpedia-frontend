@@ -12,7 +12,8 @@ interface Props {
   onDelete?: (review: ReviewItem) => void;
 }
 
-const formatDate = (value: string) => value.split("T")[0]?.replaceAll("-", ".") ?? value;
+const formatDate = (value: string) =>
+  value.split("T")[0]?.replaceAll("-", ".") ?? value;
 
 const ReviewList = ({
   items,
@@ -26,27 +27,38 @@ const ReviewList = ({
   onDelete,
 }: Props) => {
   const sortButtonClass = (active: boolean) =>
-    active
-      ? "text-sm font-semibold text-gray-900"
-      : "text-xs text-gray-400";
+    `rounded-full px-3 py-1 text-xs ${
+      active
+        ? "bg-white font-semibold text-gray-900 shadow-sm"
+        : "text-gray-500"
+    }`;
 
   return (
     <section className="bg-white px-5 pb-24">
-      <div className="flex items-center justify-between mb-3">
-        <button
-          type="button"
-          onClick={() => onSortChange?.("LATEST")}
-          className={sortButtonClass(sort === "LATEST")}
+      {/* 정렬은 오른쪽에 모아 둔다 */}
+      <div className="mb-3 flex justify-end">
+        <div
+          className="flex items-center gap-1 rounded-full bg-gray-100 p-1"
+          role="group"
+          aria-label="리뷰 정렬"
         >
-          최신순
-        </button>
-        <button
-          type="button"
-          onClick={() => onSortChange?.("RATING_DESC")}
-          className={sortButtonClass(sort === "RATING_DESC")}
-        >
-          별점순
-        </button>
+          <button
+            type="button"
+            onClick={() => onSortChange?.("LATEST")}
+            className={sortButtonClass(sort === "LATEST")}
+            aria-pressed={sort === "LATEST"}
+          >
+            최신순
+          </button>
+          <button
+            type="button"
+            onClick={() => onSortChange?.("RATING_DESC")}
+            className={sortButtonClass(sort === "RATING_DESC")}
+            aria-pressed={sort === "RATING_DESC"}
+          >
+            별점순
+          </button>
+        </div>
       </div>
 
       {loading && (
@@ -80,60 +92,60 @@ const ReviewList = ({
             );
 
             return (
-            <article
-              key={item.reviewId}
-              className="border border-gray-100 rounded-2xl p-4 shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex min-w-0 items-center gap-2">
-                  <div className="w-7 h-7 shrink-0 rounded-full bg-gray-100 flex items-center justify-center text-xs">
-                    {item.writer.profileInitial || item.writer.nickname[0]}
+              <article
+                key={item.reviewId}
+                className="border border-gray-100 rounded-2xl p-4 shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div className="w-7 h-7 shrink-0 rounded-full bg-gray-100 flex items-center justify-center text-xs">
+                      {item.writer.profileInitial || item.writer.nickname[0]}
+                    </div>
+                    <span className="truncate text-sm font-semibold text-gray-900">
+                      {item.writer.nickname}
+                    </span>
                   </div>
-                  <span className="truncate text-sm font-semibold text-gray-900">
-                    {item.writer.nickname}
-                  </span>
+                  <div className="shrink-0 text-xs text-yellow-500">
+                    ★ {item.rating}
+                  </div>
                 </div>
-                <div className="shrink-0 text-xs text-yellow-500">
-                  ★ {item.rating}
+                <p className="text-xs text-gray-600 mt-2 leading-relaxed">
+                  {item.content}
+                </p>
+                <div className="mt-3 flex items-center justify-between text-xs text-gray-400">
+                  <span>{formatDate(item.createdAt)}</span>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onToggleLike?.(item)}
+                      className={`font-medium ${
+                        item.likedByMe ? "text-red-500" : "text-gray-400"
+                      }`}
+                      aria-label={item.likedByMe ? "좋아요 취소" : "좋아요"}
+                    >
+                      {item.likedByMe ? "♥" : "♡"} {item.likeCount}
+                    </button>
+                    {isMine && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => onEdit?.(item)}
+                          className="font-medium text-gray-500"
+                        >
+                          수정
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDelete?.(item)}
+                          className="font-medium text-red-400"
+                        >
+                          삭제
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <p className="text-xs text-gray-600 mt-2 leading-relaxed">
-                {item.content}
-              </p>
-              <div className="mt-3 flex items-center justify-between text-xs text-gray-400">
-                <span>{formatDate(item.createdAt)}</span>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => onToggleLike?.(item)}
-                    className={`font-medium ${
-                      item.likedByMe ? "text-red-500" : "text-gray-400"
-                    }`}
-                    aria-label={item.likedByMe ? "좋아요 취소" : "좋아요"}
-                  >
-                    {item.likedByMe ? "♥" : "♡"} {item.likeCount}
-                  </button>
-                  {isMine && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => onEdit?.(item)}
-                        className="font-medium text-gray-500"
-                      >
-                        수정
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDelete?.(item)}
-                        className="font-medium text-red-400"
-                      >
-                        삭제
-                      </button>
-                    </>
-                  )}
-                </div>
-              </div>
-            </article>
+              </article>
             );
           })}
         </div>

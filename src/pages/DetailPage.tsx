@@ -25,7 +25,12 @@ import ReviewList from "../components/detail/ReviewList";
 import ReviewSummary from "../components/detail/ReviewSummary";
 import SpecList from "../components/detail/SpecList";
 import { getMe } from "../apis/mypage/mypage";
+import {
+  findMyReviewForAlbum,
+  type MyReviewItem,
+} from "../apis/mypage/myreview";
 import { ApiError } from "../apis/auth/ApiService";
+import { useGoBack } from "../hooks/useGoBack";
 
 const formatDate = (value: string) => value.replaceAll("-", ".");
 
@@ -49,6 +54,7 @@ const toReviewDistribution = (
 
 const DetailPage = () => {
   const navigate = useNavigate();
+  const goBack = useGoBack();
   const { id } = useParams();
   const aladinItemId = Number(id);
   const invalidAlbumId = !Number.isFinite(aladinItemId);
@@ -66,6 +72,24 @@ const DetailPage = () => {
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [reviewSort, setReviewSort] = useState<ReviewSort>("LATEST");
+  // 이 앨범에 내가 쓴 리뷰. 있으면 '리뷰 작성하기' 대신 '리뷰 수정하기'로 이 리뷰를 고친다.
+  const [myReview, setMyReview] = useState<MyReviewItem | null>(null);
+
+  useEffect(() => {
+    if (invalidAlbumId) return;
+    let ignore = false;
+    findMyReviewForAlbum(aladinItemId)
+      .then((found) => {
+        if (!ignore) setMyReview(found);
+      })
+      .catch(() => {
+        // 못 찾아도 상세 화면은 그대로 쓰고, 작성하기 버튼으로 둔다
+        if (!ignore) setMyReview(null);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [aladinItemId, invalidAlbumId, reloadCount]);
 
   useEffect(() => {
     if (invalidAlbumId) {
@@ -195,6 +219,21 @@ const DetailPage = () => {
   const handleWriteReview = () => {
     if (!album) return;
 
+    if (myReview) {
+      navigate(`/review/edit/${myReview.reviewId}`, {
+        state: {
+          album,
+          review: {
+            reviewId: myReview.reviewId,
+            rating: myReview.rating,
+            content: myReview.content,
+          },
+          returnTo: `/detail/${album.aladinItemId}`,
+        },
+      });
+      return;
+    }
+
     navigate(`/review/write/${album.aladinItemId}`, {
       state: {
         album,
@@ -317,7 +356,7 @@ const DetailPage = () => {
 
     return (
       <main className="flex-1 w-full bg-[#F5F5F5]">
-        <DetailHeader onBack={() => navigate(-1)} />
+        <DetailHeader onBack={() => goBack()} />
         <div className="flex flex-col items-center px-5 pt-20 text-center">
           <p className="text-sm text-gray-500">
             음반 상세 정보를 불러오지 못했습니다.
@@ -348,7 +387,7 @@ const DetailPage = () => {
           <section className="relative w-full h-70 bg-linear-to-b from-[#DCD0F1] to-[#F4F1FA] flex items-center justify-center">
             <div className="w-37.5 h-37.5 rounded-2xl bg-white/60 shadow-xl animate-pulse" />
           </section>
-          <DetailHeader onBack={() => navigate(-1)} />
+          <DetailHeader onBack={() => goBack()} />
         </div>
         <section className="bg-white rounded-t-3xl px-5 pt-5 pb-5 -mt-6 relative z-10">
           <div className="h-4 w-32 rounded bg-gray-100 animate-pulse" />
@@ -362,7 +401,7 @@ const DetailPage = () => {
   if (!album) {
     return (
       <main className="flex-1 w-full bg-[#F5F5F5]">
-        <DetailHeader onBack={() => navigate(-1)} />
+        <DetailHeader onBack={() => goBack()} />
         <div className="px-5 pt-20 text-center text-sm text-gray-500">
           음반 상세 정보를 불러오지 못했습니다.
         </div>
@@ -382,7 +421,7 @@ const DetailPage = () => {
       <div className="relative">
         <AlbumHero coverAlt={album.title} coverImageUrl={album.coverImageUrl} />
         <DetailHeader
-          onBack={() => navigate(-1)}
+          onBack={() => goBack()}
           onLike={handleToggleWishlist}
           onShare={handleOpenProductUrl}
           liked={isWishlisted}
@@ -406,6 +445,7 @@ const DetailPage = () => {
         rating={rating}
         totalReviews={ratingCount}
         distribution={reviewDistribution}
+        hasMyReview={Boolean(myReview)}
         onWriteReview={handleWriteReview}
       />
       <ReviewList
