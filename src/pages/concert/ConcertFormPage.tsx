@@ -1,6 +1,8 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { createConcertRecord, getConcertRecord, updateConcertRecord, type AttendanceStatus, type ConcertRecord } from "../../apis/concert/concert";
+import { concertErrorMessage } from "../../apis/concert/errors";
+import { ApiError } from "../../apis/auth/ApiService";
 import { searchArtists, type Artist } from "../../apis/recommand/artist";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
 import "./form.css";
@@ -39,7 +41,7 @@ export default function ConcertFormPage() {
       setStartTime(record.startTime ?? "");
       setSeat(record.seat ?? "");
       setPosterImageUrl(record.posterImageUrl);
-    }).catch(() => { if (active) setError("관람 기록을 불러오지 못했습니다."); })
+    }).catch((cause) => { if (active) setError(concertErrorMessage(cause, "관람 기록을 불러오지 못했습니다.")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [recordId]);
@@ -94,9 +96,11 @@ export default function ConcertFormPage() {
         : await createConcertRecord(data);
       navigate(`/concert-records/${record.concertRecordId}`, { replace: true });
     } catch (cause) {
-      setError(cause instanceof Error && /conflict/i.test(cause.message)
-        ? "같은 공연·날짜·공연장·회차의 기록이 이미 있어요."
-        : "관람 기록을 저장하지 못했습니다.");
+      // 포스터 업로드 API가 아직 없어 기기에서 고른 이미지(data: 주소)는 서버가 400으로 거절한다
+      const posterRejected = cause instanceof ApiError && cause.status === 400 && posterImageUrl?.startsWith("data:");
+      setError(posterRejected
+        ? "포스터 이미지 업로드는 아직 준비 중이에요. 포스터 없이 저장해 주세요."
+        : concertErrorMessage(cause, "관람 기록을 저장하지 못했습니다."));
     } finally {
       setSaving(false);
     }
