@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import backArrow from "../assets/backArrow.svg";
-import SettingIcon from "../assets/setting.svg";
 import {
   albumIdFromNotification,
   getNotifications,
@@ -113,14 +112,6 @@ const NotificationsPage = () => {
             className="text-sm text-gray-500 disabled:text-gray-300"
           >
             모두 읽음
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("/notification-settings")}
-            className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-gray-100"
-            aria-label="알림 설정"
-          >
-            <img src={SettingIcon} alt="" className="h-[22px] w-[22px]" />
           </button>
         </div>
         <div className="scrollbar-hide flex gap-2 overflow-x-auto px-4 pb-3">

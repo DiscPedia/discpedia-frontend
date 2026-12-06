@@ -155,6 +155,7 @@ const MyPage = () => {
           { title: "내 리뷰 모아보기", path: "/myReview" },
           { title: "관심 아티스트 관리", path: "/recommand" },
           { title: "포트폴리오 변동 내역", path: "/portfolio" },
+          { title: "알림 설정", path: "/notification-settings" },
         ].map((item) => (
           <button
             key={item.title}
