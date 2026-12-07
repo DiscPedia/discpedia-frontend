@@ -5,7 +5,7 @@ import likeIcon from "../assets/like.svg";
 import reviewIcon from "../assets/review.svg";
 import rightChevronIcon from "../assets/rightChev.svg";
 import { useNavigate } from "react-router-dom";
-import { logout } from "../apis/auth/auth";
+import { deleteAccount, logout } from "../apis/auth/auth";
 
 import {
   getMe,
@@ -33,6 +33,23 @@ const MyPage = () => {
     if (!ok) return;
     await logout();
     navigate("/login", { replace: true });
+  };
+
+  const [deleting, setDeleting] = useState(false);
+  const handleDeleteAccount = async () => {
+    const ok = window.confirm(
+      "회원 탈퇴하시겠습니까?\n리뷰, 컬렉션, 관심 아티스트, 공연 기록, AI 대화 등 모든 데이터가 즉시 삭제되며 되돌릴 수 없습니다.",
+    );
+    if (!ok || deleting) return;
+    try {
+      setDeleting(true);
+      await deleteAccount();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("회원 탈퇴 실패", error);
+      window.alert("회원 탈퇴에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      setDeleting(false);
+    }
   };
 
   useEffect(() => {
@@ -168,6 +185,16 @@ const MyPage = () => {
           </button>
         ))}
       </nav>
+      <div className="mt-6 flex justify-center">
+        <button
+          type="button"
+          onClick={handleDeleteAccount}
+          disabled={deleting}
+          className="px-3 py-2 text-xs text-gray-400 underline underline-offset-2 disabled:opacity-50"
+        >
+          {deleting ? "탈퇴 처리 중..." : "회원 탈퇴"}
+        </button>
+      </div>
     </div>
   );
 };
