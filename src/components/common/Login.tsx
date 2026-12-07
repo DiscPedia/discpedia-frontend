@@ -33,7 +33,8 @@ const waitForAppSwitch = (ms: number) =>
 
 const Login = () => {
   const location = useLocation();
-  const [done, setDone] = useState(false);
+  // 로그인 후 갈 곳. 처음 가입한 사람만 관심 아티스트 선택(온보딩)으로 보낸다.
+  const [next, setNext] = useState<"home" | "onboarding" | null>(null);
   const [failed, setFailed] = useState(false);
   const mountedRef = useRef(true);
 
@@ -55,7 +56,8 @@ const Login = () => {
 
       if (legacyToken) {
         setAccessToken(legacyToken);
-        if (mountedRef.current) setDone(true);
+        // 이 경로는 가입 여부를 알 수 없어 홈으로 보낸다.
+        if (mountedRef.current) setNext("home");
         return;
       }
 
@@ -80,8 +82,14 @@ const Login = () => {
       }
 
       try {
-        await completeOAuthLogin(provider, code, state);
-        if (mountedRef.current) setDone(true);
+        const { onboardingCompleted } = await completeOAuthLogin(
+          provider,
+          code,
+          state,
+        );
+        if (mountedRef.current) {
+          setNext(onboardingCompleted ? "home" : "onboarding");
+        }
       } catch (e) {
         console.error(e);
         clearAccessToken();
@@ -98,7 +106,10 @@ const Login = () => {
   }, [location]);
 
   if (failed) return <Navigate to="/login" replace />;
-  if (done) return <Navigate to="/recommand" replace />;
+  if (next === "home") return <Navigate to="/home" replace />;
+  if (next === "onboarding") {
+    return <Navigate to="/recommand" replace state={{ onboarding: true }} />;
+  }
 
   return (
     <main className="flex h-dvh items-center justify-center text-sm text-[#707070]">

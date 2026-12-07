@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import searchIcon from "../assets/search.svg";
+import BackButton from "../components/common/BackButton";
+import { useGoBack } from "../hooks/useGoBack";
 import {
   searchArtists,
   getFavoriteArtists,
@@ -13,8 +15,10 @@ const RecommandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // 첫 가입 직후 온보딩으로 들어온 경우만 true. 마이페이지 관리 진입은 상단바로 뒤로 갈 수 있다.
   const isOnboarding =
-    (location.state as { onboarding?: boolean } | null)?.onboarding ?? true;
+    (location.state as { onboarding?: boolean } | null)?.onboarding === true;
+  const goBack = useGoBack("/myPage");
 
   const [artists, setArtists] = useState<Artist[]>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -37,7 +41,6 @@ const RecommandPage = () => {
           searchArtists({ size: 100 }),
           getFavoriteArtists(),
         ]);
-        console.log(artistList)
         if (cancelled) return;
 
         setArtists(artistList);
@@ -104,7 +107,8 @@ const RecommandPage = () => {
         completeOnboarding: isOnboarding,
       });
 
-      navigate("/home", { replace: true });
+      if (isOnboarding) navigate("/home", { replace: true });
+      else goBack();
     } catch (error) {
       console.error("관심 아티스트 저장 실패", error);
       setErrorMessage("저장에 실패했습니다. 다시 시도해 주세요.");
@@ -112,105 +116,125 @@ const RecommandPage = () => {
       setIsSaving(false);
     }
   };
-  console.log(artists)
+  const header = isOnboarding ? null : (
+    <header className="relative flex h-14 shrink-0 items-center bg-white px-4">
+      <BackButton
+        onClick={goBack}
+        label="마이페이지로 돌아가기"
+        className="absolute left-4 top-1/2 z-10 -translate-y-1/2"
+      />
+      <h1 className="w-full text-center text-base font-semibold text-gray-900">
+        관심 아티스트 관리
+      </h1>
+    </header>
+  );
+
   if (isLoading) {
     return (
-      <main className="flex h-dvh w-full items-center justify-center bg-[#F5F5F6]">
-        <p className="text-sm text-[#8B8B93]">아티스트 불러오는 중...</p>
+      <main className="flex h-dvh w-full flex-col bg-[#F5F5F6]">
+        {header}
+        <div className="flex flex-1 items-center justify-center">
+          <p className="text-sm text-[#8B8B93]">아티스트 불러오는 중...</p>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="flex h-dvh w-full flex-col bg-[#F5F5F6] px-5 py-6">
-      <section className="shrink-0">
-        <h1 className="text-[24px] font-extrabold leading-tight text-[#111111]">
-          관심있는 아티스트
-        </h1>
-        <p className="mt-2 text-[13px] text-[#8B8B93]">
-          선택한 아티스트의 신보 소식을 알려드려요.
-        </p>
-
-        <div className="relative mt-4">
-          <img
-            src={searchIcon}
-            alt=""
-            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50"
-          />
-          <input
-            type="search"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            placeholder="아티스트 검색"
-            className="h-11 w-full rounded-[12px] bg-[#ECECEF] pl-11 pr-4 text-[14px] text-[#2B2B2B] outline-none placeholder:text-[#A7A7AE]"
-          />
-        </div>
-
-        {isSearching && (
-          <p className="mt-2 text-xs text-[#8B8B93]">검색 중...</p>
-        )}
-      </section>
-
-      <section className="mt-6 min-h-0 flex-1 overflow-y-auto">
-        {displayArtists.length === 0 ? (
-          <p className="text-center text-sm text-[#8B8B93]">
-            검색 결과가 없습니다.
+    <main className="flex h-dvh w-full flex-col bg-[#F5F5F6]">
+      {header}
+      <div className="flex min-h-0 w-full flex-1 flex-col px-5 py-6">
+        <section className="shrink-0">
+          {isOnboarding && (
+            <h1 className="mb-2 text-[24px] font-extrabold leading-tight text-[#111111]">
+              관심있는 아티스트
+            </h1>
+          )}
+          <p className="text-[13px] text-[#8B8B93]">
+            선택한 아티스트의 신보 소식을 알려드려요.
           </p>
-        ) : (
-          <div className="grid grid-cols-3 gap-y-6 pb-4">
-            {displayArtists.map((artist) => {
-              const isSelected = selectedIds.includes(artist.id);
 
-              return (
-                <button
-                  key={artist.id}
-                  type="button"
-                  onClick={() => toggleArtist(artist.id)}
-                  className="flex flex-col items-center"
-                >
-                  <span
-                    className={`relative flex h-16 w-16 items-center justify-center rounded-full text-[24px] font-extrabold ${
-                      isSelected
-                        ? "bg-[#050505] text-white"
-                        : "bg-[#E7E7EA] text-[#A9A9AF]"
-                    }`}
-                  >
-                    {artist.initial}
-                    {isSelected && (
-                      <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#2F80FF] text-[12px] text-white">
-                        ✓
-                      </span>
-                    )}
-                  </span>
-                  <span className="mt-2 line-clamp-2 text-center text-[12px] font-medium text-[#222222]">
-                    {artist.name}
-                    {artist.subName ? ` ${artist.subName}` : ""}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="relative mt-4">
+            <img
+              src={searchIcon}
+              alt=""
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50"
+            />
+            <input
+              type="search"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder="아티스트 검색"
+              className="h-11 w-full rounded-[12px] bg-[#ECECEF] pl-11 pr-4 text-[14px] text-[#2B2B2B] outline-none placeholder:text-[#A7A7AE]"
+            />
           </div>
-        )}
-      </section>
 
-      <div className="shrink-0 pb-1 pt-2">
-        {errorMessage && (
-          <p className="mb-2 text-center text-sm text-red-500">{errorMessage}</p>
-        )}
-        <button
-          type="button"
-          onClick={handleComplete}
-          disabled={selectedIds.length === 0 || isSaving}
-          className={`h-12 w-full rounded-[12px] text-[15px] font-semibold ${
-            selectedIds.length === 0 || isSaving
-              ? "cursor-not-allowed bg-[#CFCFD4] text-white"
-              : "bg-[#050505] text-white"
-          }`}
-        >
-          {isSaving
-            ? "저장 중..."
-            : `${selectedIds.length}명 선택 완료`}
-        </button>
+          {isSearching && (
+            <p className="mt-2 text-xs text-[#8B8B93]">검색 중...</p>
+          )}
+        </section>
+
+        <section className="mt-6 min-h-0 flex-1 overflow-y-auto">
+          {displayArtists.length === 0 ? (
+            <p className="text-center text-sm text-[#8B8B93]">
+              검색 결과가 없습니다.
+            </p>
+          ) : (
+            <div className="grid grid-cols-3 gap-y-6 pb-4">
+              {displayArtists.map((artist) => {
+                const isSelected = selectedIds.includes(artist.id);
+
+                return (
+                  <button
+                    key={artist.id}
+                    type="button"
+                    onClick={() => toggleArtist(artist.id)}
+                    className="flex flex-col items-center"
+                  >
+                    <span
+                      className={`relative flex h-16 w-16 items-center justify-center rounded-full text-[24px] font-extrabold ${
+                        isSelected
+                          ? "bg-[#050505] text-white"
+                          : "bg-[#E7E7EA] text-[#A9A9AF]"
+                      }`}
+                    >
+                      {artist.initial}
+                      {isSelected && (
+                        <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#2F80FF] text-[12px] text-white">
+                          ✓
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-2 line-clamp-2 text-center text-[12px] font-medium text-[#222222]">
+                      {artist.name}
+                      {artist.subName ? ` ${artist.subName}` : ""}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <div className="shrink-0 pb-1 pt-2">
+          {errorMessage && (
+            <p className="mb-2 text-center text-sm text-red-500">
+              {errorMessage}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={handleComplete}
+            disabled={selectedIds.length === 0 || isSaving}
+            className={`h-12 w-full rounded-[12px] text-[15px] font-semibold ${
+              selectedIds.length === 0 || isSaving
+                ? "cursor-not-allowed bg-[#CFCFD4] text-white"
+                : "bg-[#050505] text-white"
+            }`}
+          >
+            {isSaving ? "저장 중..." : `${selectedIds.length}명 선택 완료`}
+          </button>
+        </div>
       </div>
     </main>
   );
