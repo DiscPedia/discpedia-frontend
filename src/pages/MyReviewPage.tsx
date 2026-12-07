@@ -138,6 +138,17 @@ const MyReviewPage = () => {
                   </button>
                 </div>
               </div>
+              {item.hidden && (
+                <div className="mt-3 rounded-xl border border-red-100 bg-red-50 px-3 py-2">
+                  <span className="inline-block rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white">
+                    신고된 리뷰
+                  </span>
+                  <p className="mt-1 text-xs leading-relaxed text-red-700">
+                    신고가 쌓여 다른 사용자에게 보이지 않아요. 삭제하면 이
+                    음반에 리뷰를 다시 쓸 수 있어요.
+                  </p>
+                </div>
+              )}
               <div className="mt-3 rounded-xl bg-[#f9f9f9] p-3">
                 <div className="mb-2 flex items-center gap-3">
                   <StarRow rating={item.rating} />
