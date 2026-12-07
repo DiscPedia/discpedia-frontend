@@ -12,8 +12,10 @@ import {
   getAlbumReviews,
   deleteReview,
   likeReview,
+  reportReview,
   unlikeReview,
   type ReviewItem,
+  type ReviewReportReason,
   type ReviewSort,
 } from "../apis/review";
 import AlbumHero from "../components/detail/AlbumHero";
@@ -22,6 +24,7 @@ import DetailHeader from "../components/detail/DetailHeader";
 import PriceInfo from "../components/detail/PriceInfo";
 import ProductInfo from "../components/detail/ProductInfo";
 import ReviewList from "../components/detail/ReviewList";
+import ReviewReportDialog from "../components/detail/ReviewReportDialog";
 import ReviewSummary from "../components/detail/ReviewSummary";
 import SpecList from "../components/detail/SpecList";
 import { getMe } from "../apis/mypage/mypage";
@@ -334,6 +337,40 @@ const DetailPage = () => {
     });
   };
 
+  const [reportTarget, setReportTarget] = useState<ReviewItem | null>(null);
+  const [reporting, setReporting] = useState(false);
+
+  const handleReportReview = async (
+    reason: ReviewReportReason,
+    detail: string,
+  ) => {
+    if (!reportTarget || reporting) return;
+    try {
+      setReporting(true);
+      await reportReview(reportTarget.reviewId, reason, detail);
+      // 신고한 리뷰는 서버도 내 목록에서 빼므로 화면에서도 바로 숨긴다
+      setReviews((prev) =>
+        prev.filter((item) => item.reviewId !== reportTarget.reviewId),
+      );
+      setReportTarget(null);
+      window.alert("신고가 접수됐어요. 검토 후 조치할게요.");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 400) {
+        window.alert("내 리뷰는 신고할 수 없어요.");
+      } else if (error instanceof ApiError && error.status === 404) {
+        window.alert("이미 삭제된 리뷰예요.");
+        setReviews((prev) =>
+          prev.filter((item) => item.reviewId !== reportTarget.reviewId),
+        );
+        setReportTarget(null);
+      } else {
+        window.alert("신고에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      }
+    } finally {
+      setReporting(false);
+    }
+  };
+
   const handleDeleteReview = async (review: ReviewItem) => {
     if (!album) return;
 
@@ -458,6 +495,13 @@ const DetailPage = () => {
         onToggleLike={handleToggleLike}
         onEdit={handleEditReview}
         onDelete={handleDeleteReview}
+        onReport={setReportTarget}
+      />
+      <ReviewReportDialog
+        open={reportTarget !== null}
+        submitting={reporting}
+        onClose={() => setReportTarget(null)}
+        onSubmit={handleReportReview}
       />
       <BottomCTA label="내 컬렉션에 추가하기" onClick={handleAddCollection} />
     </main>

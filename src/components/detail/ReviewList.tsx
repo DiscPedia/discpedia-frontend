@@ -10,6 +10,7 @@ interface Props {
   onToggleLike?: (review: ReviewItem) => void;
   onEdit?: (review: ReviewItem) => void;
   onDelete?: (review: ReviewItem) => void;
+  onReport?: (review: ReviewItem) => void;
 }
 
 const formatDate = (value: string) =>
@@ -25,6 +26,7 @@ const ReviewList = ({
   onToggleLike,
   onEdit,
   onDelete,
+  onReport,
 }: Props) => {
   const sortButtonClass = (active: boolean) =>
     `rounded-full px-3 py-1 text-xs ${
@@ -125,6 +127,16 @@ const ReviewList = ({
                     >
                       {item.likedByMe ? "♥" : "♡"} {item.likeCount}
                     </button>
+                    {!isMine && onReport && (
+                      <button
+                        type="button"
+                        onClick={() => onReport(item)}
+                        className="font-medium text-gray-400"
+                        aria-label={`${item.writer.nickname}님의 리뷰 신고`}
+                      >
+                        신고
+                      </button>
+                    )}
                     {isMine && (
                       <>
                         <button
