@@ -10,7 +10,7 @@ type NotificationMeta = {
 const NOTIFICATION_META: Record<NotificationType, NotificationMeta> = {
   ARTIST_NEW_RELEASE: {
     label: "신보",
-    badge: "bg-blue-50 text-blue-600",
+    badge: "bg-blue-50 text-info",
     icon: "♪",
   },
   PREORDER_REMINDER: {

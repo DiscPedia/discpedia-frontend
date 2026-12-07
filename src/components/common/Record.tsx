@@ -27,15 +27,15 @@ const Record = ({ item }: { item: RecordItem }) => {
             {item.coverImageUrl ? (
               <img
                 src={getHighQualityCoverUrl(item.coverImageUrl)}
-                alt={item.title}
+                alt=""
                 className="h-full w-full object-cover"
                 loading="lazy"
               />
             ) : (
               <div className="h-full w-full bg-gray-100" />
             )}
-            <div className="absolute left-4 right-4 top-4 flex items-center justify-between text-[10px] font-semibold">
-              <span className="bg-blue-500 text-white px-2 py-0.5 rounded-full">
+            <div className="absolute left-3 right-3 top-3 flex items-center justify-between text-[10px] font-semibold">
+              <span className="bg-info text-white px-2 py-0.5 rounded-full">
                 {item.label}
               </span>
               <span className="bg-black text-white px-2 py-0.5 rounded-full">
@@ -43,16 +43,19 @@ const Record = ({ item }: { item: RecordItem }) => {
               </span>
             </div>
           </div>
-          <div className="px-4 pt-4 pb-5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="min-w-0 flex-1 truncate text-[18px] font-semibold text-gray-900">
-                {item.title}
-              </p>
-              <span className="text-xs text-gray-400">{item.date}</span>
-            </div>
-            <p className="truncate text-sm text-gray-500 mt-1">
-              {item.subtitle}
+          {/* 제목이 날짜·가격에 밀려 잘리지 않게 한 줄을 통째로 준다 */}
+          <div className="px-4 pb-4 pt-3">
+            <p className="truncate text-base font-semibold text-gray-900">
+              {item.title}
             </p>
+            <div className="mt-1 flex items-baseline justify-between gap-2">
+              <p className="min-w-0 truncate text-sm text-gray-500">
+                {item.subtitle}
+              </p>
+              <span className="shrink-0 text-xs text-gray-400 tabular-nums">
+                {item.date}
+              </span>
+            </div>
           </div>
         </article>
       </button>

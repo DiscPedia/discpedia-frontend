@@ -1,6 +1,7 @@
 import type { FormEvent, KeyboardEvent } from "react";
 
 import { AI_MESSAGE_MAX_LENGTH } from "../../apis/ai/chat";
+import { ArrowUpIcon } from "../common/icons";
 
 type AiChatInputProps = {
   value: string;
@@ -51,7 +52,7 @@ const AiChatInput = ({
         aria-label="메시지 보내기"
         className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black text-xl text-white disabled:cursor-not-allowed disabled:bg-[#c9cdd4]"
       >
-        ↑
+        <ArrowUpIcon className="h-5 w-5" />
       </button>
     </form>
   );

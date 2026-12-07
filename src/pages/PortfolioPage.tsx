@@ -66,7 +66,7 @@ const PortfolioPage = () => {
   const retry = () => setRequestVersion((version) => version + 1);
 
   return (
-    <main className="flex min-h-dvh w-full flex-col bg-[#f7f7f8]">
+    <main className="flex min-h-dvh w-full flex-col bg-page">
       <PortfolioHeader onBack={() => goBack()} />
       <div className="flex-1 overflow-y-auto px-5 pb-10 pt-5 scrollbar-hide">
         {isLoading && !report && (
@@ -111,7 +111,7 @@ const PortfolioPage = () => {
             <button
               type="button"
               onClick={() => navigate("/collection")}
-              className="mt-6 rounded-full bg-[#ff6818] px-5 py-2.5 text-sm font-bold text-white"
+              className="mt-6 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white"
             >
               내 컬렉션 보기
             </button>

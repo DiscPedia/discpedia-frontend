@@ -1,4 +1,3 @@
-import BackButton from "../components/common/BackButton";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 
@@ -7,6 +6,7 @@ import { createReview } from "../apis/review";
 import { StarRatingInput } from "../components/common/StarRatingInput";
 import { getHighQualityCoverUrl } from "../util/imageUtil";
 import { useGoBack } from "../hooks/useGoBack";
+import PageHeader, { HeaderAction } from "../components/common/PageHeader";
 
 const WriteReviewPage = () => {
   const location = useLocation();
@@ -83,22 +83,19 @@ const WriteReviewPage = () => {
 
   return (
     <main className="flex min-h-dvh w-full flex-col bg-white">
-      <header className="relative flex h-14 shrink-0 items-center border-b border-gray-100 px-4">
-        <BackButton onClick={() => goBack()} className="absolute left-4" />
-        <h1 className="w-full text-center text-base font-semibold text-gray-900">
-          리뷰 작성
-        </h1>
-        <button
-          type="button"
-          disabled={!canSubmit}
-          onClick={handleSubmit}
-          className={`absolute right-4 text-sm font-medium ${
-            canSubmit ? "text-blue-500" : "text-gray-300"
-          }`}
-        >
-          {isSubmitting ? "등록 중" : "등록"}
-        </button>
-      </header>
+      <PageHeader
+        title="리뷰 작성"
+        onBack={goBack}
+        right={
+          <HeaderAction
+            onClick={handleSubmit}
+            disabled={!canSubmit}
+            tone="primary"
+          >
+            {isSubmitting ? "등록 중" : "등록"}
+          </HeaderAction>
+        }
+      />
 
       <section className="flex flex-col items-center px-5 pt-8 pb-6 border-b border-gray-100">
         <div className="w-24 h-24 rounded-2xl bg-gray-200 flex items-center justify-center overflow-hidden">

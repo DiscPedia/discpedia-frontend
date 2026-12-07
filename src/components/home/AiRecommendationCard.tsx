@@ -4,6 +4,7 @@ import { AI_MESSAGE_MAX_LENGTH } from "../../apis/ai/chat";
 import type { AiRecommendationCard as AiCard } from "../../apis/ai/recommendation";
 import { useWeeklyRecommendations } from "../../hooks/useWeeklyRecommendations";
 import { getHighQualityCoverUrl } from "../../util/imageUtil";
+import { ArrowRightIcon, CloseIcon } from "../common/icons";
 
 type AiRecommendationCardProps = {
   onOpen: (initialMessage?: string) => void;
@@ -60,7 +61,7 @@ const AlbumTile = ({
       aria-label={`${album.title} 추천 숨기기`}
       className="absolute right-1 top-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/45 text-xs text-white"
     >
-      ×
+      <CloseIcon className="h-3 w-3" />
     </button>
   </article>
 );
@@ -157,7 +158,7 @@ const AiRecommendationCard = ({
       )}
 
       {weekly.error && !weekly.refreshing && (
-        <p className="mt-3 text-xs text-[#b7431d]" role="alert">
+        <p className="mt-3 text-xs text-brand-ink" role="alert">
           {weekly.error}
         </p>
       )}
@@ -194,7 +195,7 @@ const AiRecommendationCard = ({
           aria-label="AI에게 질문 보내기"
           className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black text-xl text-white"
         >
-          →
+          <ArrowRightIcon className="h-5 w-5" />
         </button>
       </form>
     </section>

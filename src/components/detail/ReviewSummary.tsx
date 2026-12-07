@@ -1,3 +1,5 @@
+import { StarIcon } from "../common/icons";
+import { StarRow } from "../common/StarRow";
 interface Props {
   rating: number;
   totalReviews: number;
@@ -18,13 +20,13 @@ const ReviewSummary = ({
     <section className="bg-white px-5 pb-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-yellow-400">★</span>
+          <StarIcon className="h-4 w-4 text-star" />
           <h2 className="text-base font-semibold text-gray-900">리뷰</h2>
           <span className="text-xs text-gray-400">({totalReviews})</span>
         </div>
         <button
           type="button"
-          className="text-xs text-blue-500 bg-blue-50 px-3 py-1 rounded-full"
+          className="text-xs text-info bg-blue-50 px-3 py-1 rounded-full"
           onClick={onWriteReview}
         >
           {hasMyReview ? "리뷰 수정하기" : "리뷰 작성하기"}
@@ -33,7 +35,10 @@ const ReviewSummary = ({
       <div className="mt-4 bg-gray-50 rounded-2xl p-4 flex gap-4">
         <div className="w-20 text-center">
           <p className="text-2xl font-semibold text-gray-900">{rating}</p>
-          <div className="text-yellow-400 text-sm">★★★★★</div>
+          <StarRow
+            rating={rating}
+            className="mt-1 justify-center text-[13px]"
+          />
           <p className="text-xs text-gray-400 mt-1">{totalReviews}명 평가</p>
         </div>
         <div className="flex-1 space-y-2">
@@ -44,7 +49,7 @@ const ReviewSummary = ({
               </span>
               <div className="flex-1 h-2 rounded-full bg-gray-200 overflow-hidden">
                 <div
-                  className="h-full bg-yellow-400"
+                  className="h-full bg-star"
                   style={{ width: `${item.percent}%` }}
                 />
               </div>

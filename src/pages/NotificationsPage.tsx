@@ -1,4 +1,3 @@
-import BackButton from "../components/common/BackButton";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -16,6 +15,7 @@ import {
   NOTIFICATION_FILTERS,
 } from "../components/notification/notificationMeta";
 import { useGoBack } from "../hooks/useGoBack";
+import PageHeader, { HeaderAction } from "../components/common/PageHeader";
 
 /** 알림 목록. 헤더 종 아이콘에서 들어온다. */
 const NotificationsPage = () => {
@@ -95,20 +95,19 @@ const NotificationsPage = () => {
   const emptyMessage = errorMessage || "새 알림이 없어요.";
 
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-[#F5F5F5]">
-      <header className="shrink-0 bg-white">
-        <div className="flex h-14 items-center gap-3 px-4">
-          <BackButton onClick={() => goBack()} />
-          <h1 className="flex-1 text-xl font-bold text-gray-900">알림</h1>
-          <button
-            type="button"
+    <div className="flex min-h-dvh w-full flex-col bg-page">
+      <PageHeader
+        title="알림"
+        onBack={goBack}
+        right={
+          <HeaderAction
             onClick={() => void handleReadAll()}
             disabled={unreadCount === 0}
-            className="text-sm text-gray-500 disabled:text-gray-300"
           >
             모두 읽음
-          </button>
-        </div>
+          </HeaderAction>
+        }
+      >
         <div className="scrollbar-hide flex gap-2 overflow-x-auto px-4 pb-3">
           {NOTIFICATION_FILTERS.map(({ label, type }) => {
             const active = filter === type;
@@ -119,7 +118,7 @@ const NotificationsPage = () => {
                 onClick={() => setFilter(type)}
                 className={`shrink-0 rounded-full px-4 py-1.5 text-sm ${
                   active
-                    ? "bg-[#ED732E] font-bold text-white"
+                    ? "bg-brand font-bold text-white"
                     : "bg-gray-100 text-gray-700"
                 }`}
               >
@@ -128,7 +127,7 @@ const NotificationsPage = () => {
             );
           })}
         </div>
-      </header>
+      </PageHeader>
 
       <div className="scrollbar-hide flex-1 overflow-y-auto px-4 pb-8 pt-2">
         {loading ? (

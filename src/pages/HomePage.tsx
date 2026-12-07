@@ -43,7 +43,7 @@ const NewReleaseCard = ({ item, onClick }: NewReleaseCardProps) => {
       className="min-w-[150px] w-[150px] bg-white rounded-2xl p-3 shadow-sm border border-gray-100 cursor-pointer"
     >
       <div className="flex items-center justify-between gap-2 text-[10px] font-semibold">
-        <span className="bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full">
+        <span className="bg-blue-100 text-info px-2 py-0.5 rounded-full">
           NEW
         </span>
         <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
@@ -70,7 +70,7 @@ const NewReleaseCard = ({ item, onClick }: NewReleaseCardProps) => {
         <p className="text-[10px] text-gray-400 mt-1">
           {formatDate(item.releaseDate)}
         </p>
-        <p className="text-sm font-semibold text-[#4C6FFF] mt-1">
+        <p className="text-sm font-semibold text-info mt-1">
           {formatWon(item.priceSales)}
         </p>
       </div>
@@ -97,7 +97,7 @@ const NewReleaseSection = ({
     <section className="w-full flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-semibold text-white bg-[#FFB347] px-2 py-0.5 rounded-full">
+          <span className="text-[10px] font-semibold text-white bg-info px-2 py-0.5 rounded-full">
             NEW
           </span>
           <h2 className="text-lg font-semibold text-gray-900">
@@ -179,7 +179,7 @@ const UsedAlbumCard = ({ item, onClick }: UsedAlbumCardProps) => {
       className="min-w-[180px] w-[180px] bg-white rounded-2xl p-3 shadow-sm border border-gray-100 cursor-pointer"
     >
       <div className="flex items-center justify-between gap-2 text-[10px] font-semibold">
-        <span className="bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full">
+        <span className="bg-blue-100 text-info px-2 py-0.5 rounded-full">
           중고
         </span>
         <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
@@ -203,7 +203,7 @@ const UsedAlbumCard = ({ item, onClick }: UsedAlbumCardProps) => {
           {item.title}
         </p>
         <p className="text-xs text-gray-500 truncate">{item.artistName}</p>
-        <p className="text-base font-semibold text-[#4C6FFF] mt-2">
+        <p className="text-base font-semibold text-info mt-2">
           {formatWon(item.usedPrice)}
         </p>
       </div>
@@ -376,7 +376,7 @@ const HomePage = () => {
   };
 
   return (
-    <main className="flex-1 w-full overflow-y-auto scrollbar-hide bg-[#F5F5F5]">
+    <main className="flex-1 w-full overflow-y-auto scrollbar-hide bg-page">
       <div className="px-4 pb-8 pt-4 flex flex-col gap-6">
         {bannerItem && (
           <ArtistNewsBanner item={bannerItem} onClick={openNews} />

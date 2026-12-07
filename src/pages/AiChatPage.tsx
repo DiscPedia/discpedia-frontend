@@ -185,7 +185,7 @@ const AiChatPage = () => {
   };
 
   return (
-    <main className="flex h-dvh w-full flex-col bg-[#f5f5f6] text-[#151923]">
+    <main className="flex h-dvh w-full flex-col bg-page text-[#151923]">
       <AiChatHeader
         isSending={isSending || isLoadingHistory}
         onBack={() => goBack()}

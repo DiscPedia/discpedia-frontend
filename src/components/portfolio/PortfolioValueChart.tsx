@@ -1,4 +1,5 @@
 import type { PortfolioValuePoint } from "../../apis/portfolio/portfolio";
+import { TrendUpIcon } from "../common/icons";
 
 type PortfolioValueChartProps = {
   values: PortfolioValuePoint[];
@@ -24,7 +25,7 @@ const PortfolioValueChart = ({ values }: PortfolioValueChartProps) => {
     return (
       <section>
         <h2 className="flex items-center gap-1.5 text-lg font-extrabold text-[#1f2937]">
-          <span aria-hidden="true" className="text-xl font-medium leading-none">〽</span>
+          <TrendUpIcon className="h-[18px] w-[18px] text-gray-500" />
           가치 추이
         </h2>
         <div className="mt-3 flex min-h-48 items-center justify-center rounded-[20px] border border-[#e8e9ed] bg-white px-6 text-center text-sm leading-6 text-[#98a1b0] shadow-sm shadow-black/[0.05]">
@@ -52,7 +53,7 @@ const PortfolioValueChart = ({ values }: PortfolioValueChartProps) => {
   return (
     <section>
       <h2 className="flex items-center gap-1.5 text-lg font-extrabold text-[#1f2937]">
-        <span aria-hidden="true" className="text-xl font-medium leading-none">〽</span>
+        <TrendUpIcon className="h-[18px] w-[18px] text-gray-500" />
         가치 추이
       </h2>
       <div className="mt-3 overflow-hidden rounded-[20px] border border-[#e8e9ed] bg-white px-1.5 py-2 shadow-sm shadow-black/[0.05]">
@@ -72,12 +73,12 @@ const PortfolioValueChart = ({ values }: PortfolioValueChartProps) => {
             );
           })}
           {points.length > 1 && (
-            <polyline fill="none" points={line} stroke="#ff6818" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            <polyline fill="none" points={line} stroke="#ed732e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           )}
           {points.map((point) => (
             <g key={point.month}>
               <title>{`${point.month}: ${formatWon(point.totalValue)}`}</title>
-              <circle cx={point.x} cy={point.y} r="4" fill="white" stroke="#ff6818" strokeWidth="2.5" />
+              <circle cx={point.x} cy={point.y} r="4" fill="white" stroke="#ed732e" strokeWidth="2.5" />
               <text x={point.x} y="201" textAnchor="middle" fill="#98a1b0" fontSize="11">{formatMonth(point.month)}</text>
             </g>
           ))}

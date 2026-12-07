@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import searchIcon from "../assets/search.svg";
-import BackButton from "../components/common/BackButton";
 import { useGoBack } from "../hooks/useGoBack";
 import {
   searchArtists,
@@ -10,6 +9,8 @@ import {
   updateFavoriteArtists,
   type Artist,
 } from "../apis/recommand/artist";
+import PageHeader from "../components/common/PageHeader";
+import { CheckIcon } from "../components/common/icons";
 
 const RecommandPage = () => {
   const navigate = useNavigate();
@@ -117,21 +118,16 @@ const RecommandPage = () => {
     }
   };
   const header = isOnboarding ? null : (
-    <header className="relative flex h-14 shrink-0 items-center bg-white px-4">
-      <BackButton
-        onClick={goBack}
-        label="마이페이지로 돌아가기"
-        className="absolute left-4 top-1/2 z-10 -translate-y-1/2"
-      />
-      <h1 className="w-full text-center text-base font-semibold text-gray-900">
-        관심 아티스트 관리
-      </h1>
-    </header>
+    <PageHeader
+      title="관심 아티스트 관리"
+      onBack={goBack}
+      backLabel="마이페이지로 돌아가기"
+    />
   );
 
   if (isLoading) {
     return (
-      <main className="flex h-dvh w-full flex-col bg-[#F5F5F6]">
+      <main className="flex h-dvh w-full flex-col bg-page">
         {header}
         <div className="flex flex-1 items-center justify-center">
           <p className="text-sm text-[#8B8B93]">아티스트 불러오는 중...</p>
@@ -141,7 +137,7 @@ const RecommandPage = () => {
   }
 
   return (
-    <main className="flex h-dvh w-full flex-col bg-[#F5F5F6]">
+    <main className="flex h-dvh w-full flex-col bg-page">
       {header}
       <div className="flex min-h-0 w-full flex-1 flex-col px-5 py-6">
         <section className="shrink-0">
@@ -200,8 +196,8 @@ const RecommandPage = () => {
                     >
                       {artist.initial}
                       {isSelected && (
-                        <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#2F80FF] text-[12px] text-white">
-                          ✓
+                        <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-info text-white ring-2 ring-page">
+                          <CheckIcon className="h-3 w-3" strokeWidth={3} />
                         </span>
                       )}
                     </span>

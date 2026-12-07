@@ -1,4 +1,4 @@
-import BackButton from "../common/BackButton";
+import PageHeader from "../common/PageHeader";
 
 interface Props {
   title: string;
@@ -6,15 +6,7 @@ interface Props {
 }
 
 const AddCollectionHeader = ({ title, onBack }: Props) => {
-  return (
-    <header className="flex items-center gap-3 px-4 pt-4">
-      <BackButton onClick={onBack} />
-      <h1 className="text-base font-semibold text-gray-900 flex-1 text-center">
-        {title}
-      </h1>
-      <div className="w-9" />
-    </header>
-  );
+  return <PageHeader title={title} onBack={onBack} />;
 };
 
 export default AddCollectionHeader;

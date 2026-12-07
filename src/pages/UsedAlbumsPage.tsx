@@ -67,11 +67,11 @@ const UsedAlbumsPage = () => {
   const records = useMemo(() => items.map(toRecordItem), [items]);
 
   return (
-    <main className="flex-1 w-full overflow-y-auto scrollbar-hide bg-[#F5F5F5]">
+    <main className="flex-1 w-full overflow-y-auto scrollbar-hide bg-page">
       <div className="flex flex-col gap-6 px-4 pb-10 pt-4">
         <header className="flex items-center gap-3">
           <BackButton onClick={() => goBack()} />
-          <h1 className="text-2xl font-bold">중고 거래 음반</h1>
+          <h1 className="text-xl font-bold text-gray-900">중고 거래 음반</h1>
         </header>
         <AlbumFilterBar
           mediaType={mediaType}
@@ -80,7 +80,7 @@ const UsedAlbumsPage = () => {
           onGenreChange={setGenre}
         />
         {loading && (
-          <section className="grid grid-cols-2 gap-6">
+          <section className="grid grid-cols-2 gap-4">
             {Array.from({ length: 8 }).map((_, index) => (
               <div
                 key={index}
@@ -99,7 +99,7 @@ const UsedAlbumsPage = () => {
             중고 거래 음반이 없습니다.
           </div>
         )}
-        <section className="grid grid-cols-2 gap-6">
+        <section className="grid grid-cols-2 gap-4">
           {!loading &&
             !error &&
             records.map((item) => <Record key={item.id} item={item} />)}

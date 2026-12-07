@@ -26,7 +26,7 @@ type Props = {
 const chipClassName = (active: boolean) =>
   `h-10 shrink-0 cursor-pointer rounded-full border px-5 text-sm font-medium transition-colors ${
     active
-      ? "border-[#4C6FFF] bg-[#EEF3FF] text-[#2B5FFF]"
+      ? "border-info bg-[#EEF3FF] text-info"
       : "border-gray-200 bg-white text-gray-700"
   }`;
 
@@ -41,13 +41,7 @@ const AlbumFilterBar = ({
 }: Props) => {
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-gray-900">추천 필터</h2>
-        <div className="flex items-center gap-1 text-sm font-medium text-gray-500">
-          <span aria-hidden="true">▽</span>
-          <span>필터</span>
-        </div>
-      </div>
+      <h2 className="text-lg font-semibold text-gray-900">추천 필터</h2>
       <div className={filterRowClassName}>
         {mediaTypeOptions.map((option) => (
           <button

@@ -1,4 +1,3 @@
-import BackButton from "../components/common/BackButton";
 import { useEffect, useState } from "react";
 
 import {
@@ -9,6 +8,7 @@ import {
 } from "../apis/notification/notification";
 import SettingToggleRow from "../components/notification/SettingToggleRow";
 import { useGoBack } from "../hooks/useGoBack";
+import PageHeader from "../components/common/PageHeader";
 
 /** key가 null이면 백엔드에 아직 없는 설정이다. 화면 구성은 지키되 '준비 중'으로 꺼 둔다. */
 type Row = {
@@ -106,16 +106,8 @@ const NotificationSettingsPage = () => {
   };
 
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-[#F5F5F5]">
-      <header className="relative flex h-14 shrink-0 items-center bg-white px-4">
-        <BackButton
-          onClick={() => goBack()}
-          className="absolute left-4 top-1/2 z-10 -translate-y-1/2"
-        />
-        <h1 className="w-full text-center text-base font-semibold text-gray-900">
-          알림 설정
-        </h1>
-      </header>
+    <div className="flex min-h-dvh w-full flex-col bg-page">
+      <PageHeader title="알림 설정" onBack={goBack} />
 
       {!settings ? (
         <p className="px-4 pt-3 text-sm text-gray-500">

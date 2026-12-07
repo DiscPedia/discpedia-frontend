@@ -104,7 +104,7 @@ const CollectionPage = () => {
     [counts],
   );
   return (
-    <div className="relative w-full flex-1 overflow-y-auto scrollbar-hide bg-[#f5f5f5] px-4 pb-24 pt-3">
+    <div className="relative w-full flex-1 overflow-y-auto scrollbar-hide bg-page px-4 pb-24 pt-3">
       <section className="rounded-2xl bg-[#EBEDF0] p-4">
         <p className="text-sm font-semibold text-gray-700">내 컬렉션 총 가치</p>
         <p className="mt-1 text-4xl font-black tracking-tight text-gray-900">
@@ -136,9 +136,7 @@ const CollectionPage = () => {
               type="button"
               onClick={() => setActiveTab(tab.key as FilterTab)}
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-                active
-                  ? "bg-[#FF6A00] text-white"
-                  : "bg-[#D9DDE3] text-gray-700"
+                active ? "bg-brand text-white" : "bg-[#D9DDE3] text-gray-700"
               }`}
             >
               {tab.label}
@@ -146,54 +144,55 @@ const CollectionPage = () => {
           );
         })}
       </div>
-      <section className="mt-3 space-y-3 grid grid-cols-2 gap-2">
+      <section className="mt-3 grid grid-cols-2 gap-3">
         {loading && (
-          <div className="rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-500">
+          <div className="col-span-2 rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-500">
             컬렉션을 불러오는 중...
           </div>
         )}
         {!loading && errorMessage && (
-          <div className="rounded-2xl border border-red-200 bg-white p-4 text-sm text-red-600">
+          <div className="col-span-2 rounded-2xl border border-red-200 bg-white p-4 text-sm text-red-600">
             {errorMessage}
           </div>
         )}
         {!loading && !errorMessage && items.length === 0 && (
-          <div className="rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-500">
+          <div className="col-span-2 rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-500">
             표시할 컬렉션이 없습니다.
           </div>
         )}
         {!loading &&
           !errorMessage &&
           items.map((item) => (
-            <article
+            <button
+              type="button"
               key={item.collectionItemId}
-              role="button"
               onClick={() => navigate(`/collection/${item.collectionItemId}`)}
-              className="flex align-center rounded-2xl border border-gray-200 bg-white p-3 shadow-sm shadow-gray-200/50"
+              className="rounded-2xl border border-gray-200 bg-white p-3 text-left shadow-sm shadow-gray-200/50"
             >
               <div className="flex flex-col gap-3">
                 <img
                   src={getHighQualityCoverUrl(item.album.coverImageUrl)}
-                  alt={item.album.title}
-                  className="h-[92px] w-[92px] rounded-xl object-cover"
+                  alt=""
+                  className="aspect-square w-full rounded-xl bg-gray-100 object-cover"
+                  loading="lazy"
                 />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0">
                   <p className="line-clamp-2 text-sm font-semibold text-gray-900">
                     {item.album.title}
                   </p>
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 truncate text-xs text-gray-500">
                     {item.album.artistName}
                   </p>
                   <p className="mt-1 text-[11px] text-gray-400">
-                    {item.album.releaseDate}
+                    {item.album.releaseDate?.replaceAll("-", ".")}
                   </p>
                   {item.status === "WISHLIST" ? (
                     <span className="mt-2 inline-block rounded-full bg-[#EFE8C8] px-2 py-0.5 text-[11px] font-semibold text-[#7A5D00]">
                       위시리스트
                     </span>
                   ) : (
-                    <p className="mt-2 text-xs text-gray-700">
-                      추정가{" "}
+                    <p className="mt-2 text-xs font-semibold text-gray-900 tabular-nums">
+                      <span className="font-normal text-gray-500">추정가</span>{" "}
                       {formatWon(
                         item.currentEstimatedPrice ?? item.album.listPrice,
                       )}
@@ -201,7 +200,7 @@ const CollectionPage = () => {
                   )}
                 </div>
               </div>
-            </article>
+            </button>
           ))}
       </section>
     </div>

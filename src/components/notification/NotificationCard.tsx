@@ -45,7 +45,7 @@ const NotificationCard = ({ item, onClick }: Props) => {
           </span>
           {!item.read && (
             <span
-              className="ml-auto h-2 w-2 rounded-full bg-[#ED732E]"
+              className="ml-auto h-2 w-2 rounded-full bg-brand"
               aria-label="읽지 않음"
             />
           )}

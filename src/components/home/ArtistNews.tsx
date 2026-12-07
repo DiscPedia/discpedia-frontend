@@ -4,6 +4,7 @@ import {
   getNotificationMeta,
 } from "../notification/notificationMeta";
 import { getHighQualityCoverUrl } from "../../util/imageUtil";
+import { ClockIcon, MusicNoteIcon } from "../common/icons";
 
 type ItemProps = {
   item: NotificationItem;
@@ -18,10 +19,12 @@ export const ArtistNewsBanner = ({ item, onClick }: ItemProps) => (
       onClick={() => onClick(item)}
       className="flex w-full items-center gap-3 rounded-2xl border border-orange-100 bg-white px-4 py-3 text-left shadow-sm"
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-50">
-        <span className="text-xl">
-          {item.type === "PREORDER_REMINDER" ? "🔥" : "🎵"}
-        </span>
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-ink">
+        {item.type === "PREORDER_REMINDER" ? (
+          <ClockIcon className="h-5 w-5" />
+        ) : (
+          <MusicNoteIcon className="h-5 w-5" />
+        )}
       </div>
       <div className="min-w-0 text-sm leading-snug text-gray-700">
         <p className="truncate font-semibold">{item.title}</p>

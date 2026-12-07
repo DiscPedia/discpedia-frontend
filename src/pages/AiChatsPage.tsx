@@ -1,4 +1,3 @@
-import BackButton from "../components/common/BackButton";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -8,6 +7,7 @@ import {
   type AiConversation,
 } from "../apis/ai/chat";
 import { useGoBack } from "../hooks/useGoBack";
+import PageHeader, { HeaderAction } from "../components/common/PageHeader";
 
 type ConversationRow = AiConversation & {
   /** 대화방의 마지막 질문. 못 읽었으면 null */
@@ -110,18 +110,19 @@ const AiChatsPage = () => {
     : errorMessage || "아직 AI와 나눈 대화가 없어요.";
 
   return (
-    <main className="flex min-h-dvh w-full flex-col bg-[#f5f5f6] text-[#151923]">
-      <header className="flex h-17 shrink-0 items-center justify-between border-b border-black/5 bg-white px-4">
-        <BackButton onClick={() => goBack()} />
-        <h1 className="text-lg font-extrabold">대화 목록</h1>
-        <button
-          type="button"
-          onClick={() => navigate("/ai-chat", { state: { newChat: true } })}
-          className="cursor-pointer text-sm font-semibold text-[#f26d2b]"
-        >
-          새 대화
-        </button>
-      </header>
+    <main className="flex min-h-dvh w-full flex-col bg-page text-[#151923]">
+      <PageHeader
+        title="대화 목록"
+        onBack={goBack}
+        right={
+          <HeaderAction
+            onClick={() => navigate("/ai-chat", { state: { newChat: true } })}
+            tone="primary"
+          >
+            새 대화
+          </HeaderAction>
+        }
+      />
 
       <div className="flex flex-1 flex-col gap-2.5 px-4 pb-10 pt-4">
         {rows.length === 0 ? (
