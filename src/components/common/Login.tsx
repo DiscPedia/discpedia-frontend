@@ -4,6 +4,7 @@ import {
   completeOAuthLogin,
   type OAuthProvider,
 } from "../../apis/auth/auth";
+import { clearAccessToken, setAccessToken } from "../../apis/auth/token";
 
 function getProviderFromPath(pathname: string): OAuthProvider | null {
   if (pathname.endsWith("/kakao")) return "kakao";
@@ -53,7 +54,7 @@ const Login = () => {
         params.get("jwt");
 
       if (legacyToken) {
-        localStorage.setItem("accessToken", legacyToken);
+        setAccessToken(legacyToken);
         if (mountedRef.current) setDone(true);
         return;
       }
@@ -83,7 +84,7 @@ const Login = () => {
         if (mountedRef.current) setDone(true);
       } catch (e) {
         console.error(e);
-        localStorage.removeItem("accessToken");
+        clearAccessToken();
         oauthHandledRef.current = false;
         if (mountedRef.current) setFailed(true);
       }
