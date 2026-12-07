@@ -1,8 +1,12 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { isAuthenticated } from "../../apis/auth/auth";
 
+import { useIsAuthenticated } from "../../hooks/useIsAuthenticated";
+
+/** 로그인하지 않았거나 로그인이 만료되면 로그인 화면으로 보낸다. */
 const ProtectedRoute = () => {
-  if (!isAuthenticated()) {
+  const isLoggedIn = useIsAuthenticated();
+
+  if (!isLoggedIn) {
     return <Navigate to="/login" replace />;
   }
 

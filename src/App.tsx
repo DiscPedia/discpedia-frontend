@@ -34,8 +34,9 @@ import ConcertSetlistPage from "./pages/concert/ConcertSetlistPage";
 
 const router = createBrowserRouter([
   {
+    // 로그인했으면 홈, 아니면 ProtectedRoute가 로그인 화면으로 보낸다.
     path: "/",
-    element: <Navigate to="/login" replace />,
+    element: <Navigate to="/home" replace />,
   },
   {
     path: "/login",
@@ -113,6 +114,8 @@ const router = createBrowserRouter([
       },
     ],
   },
+  // 없는 주소도 같은 규칙으로 보낸다.
+  { path: "*", element: <Navigate to="/home" replace /> },
 ]);
 
 function App() {
