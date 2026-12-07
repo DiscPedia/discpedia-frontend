@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useGoBack } from "../hooks/useGoBack";
 
 import {
   getPortfolioReport,
@@ -17,6 +18,7 @@ const PORTFOLIO_MONTHS = 7;
 
 const PortfolioPage = () => {
   const navigate = useNavigate();
+  const goBack = useGoBack("/myPage");
   const [report, setReport] = useState<PortfolioReport | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -27,10 +29,7 @@ const PortfolioPage = () => {
       setRequestVersion((version) => version + 1);
     };
 
-    window.addEventListener(
-      PORTFOLIO_REPORT_INVALIDATED_EVENT,
-      refreshReport,
-    );
+    window.addEventListener(PORTFOLIO_REPORT_INVALIDATED_EVENT, refreshReport);
 
     return () => {
       window.removeEventListener(
@@ -68,7 +67,7 @@ const PortfolioPage = () => {
 
   return (
     <main className="flex min-h-dvh w-full flex-col bg-[#f7f7f8]">
-      <PortfolioHeader onBack={() => navigate("/myPage")} />
+      <PortfolioHeader onBack={() => goBack()} />
       <div className="flex-1 overflow-y-auto px-5 pb-10 pt-5 scrollbar-hide">
         {isLoading && !report && (
           <div
@@ -97,7 +96,10 @@ const PortfolioPage = () => {
 
         {report && report.ownedCount === 0 && (
           <section className="rounded-[22px] border border-[#e8e9ed] bg-white px-6 py-12 text-center shadow-sm shadow-black/[0.05]">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fff3e8] text-2xl" aria-hidden="true">
+            <div
+              className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fff3e8] text-2xl"
+              aria-hidden="true"
+            >
               ♫
             </div>
             <h2 className="mt-4 text-lg font-extrabold text-[#1f2937]">

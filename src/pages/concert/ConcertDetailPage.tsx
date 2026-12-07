@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { deleteConcertRecord, getConcertRecord, updateConcertRecord, type ConcertRecord } from "../../apis/concert/concert";
 import { concertErrorMessage } from "../../apis/concert/errors";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
+import { useGoBack } from "../../hooks/useGoBack";
 import { concertDateLabel } from "../../components/concert/concertDate";
 import "./detail.css";
 
@@ -17,6 +18,7 @@ export default function ConcertDetailPage() {
   const recordId = Number(id);
   const validId = Number.isSafeInteger(recordId) && recordId > 0;
   const navigate = useNavigate();
+  const goBack = useGoBack("/concert-records");
   const [record, setRecord] = useState<ConcertRecord | null>(null);
   const [loading, setLoading] = useState(validId);
   const [saving, setSaving] = useState(false);
@@ -52,7 +54,8 @@ export default function ConcertDetailPage() {
       setSaving(true);
       setError("");
       await deleteConcertRecord(record.concertRecordId);
-      navigate("/concert-records", { replace: true });
+      // 목록으로 돌아간다. 목록을 새로 쌓으면 뒤로 가기에 지운 기록이 남는다.
+      goBack();
     } catch (cause) {
       setError(concertErrorMessage(cause, "관람 기록을 삭제하지 못했습니다."));
     } finally {
@@ -61,7 +64,7 @@ export default function ConcertDetailPage() {
   }
 
   return (
-    <ConcertScaffold title="관람 기록" onBack={() => navigate("/concert-records")}
+    <ConcertScaffold title="관람 기록"
       action={record ? { label: "수정", onClick: () => navigate(`/concert-records/${recordId}/edit`) } : undefined}
       bottomAction={record?.attendanceStatus === "PLANNED" ? <button type="button" className="concert-primary" onClick={markAttended} disabled={saving}>{saving ? "변경 중..." : "관람 완료로 변경"}</button> : undefined}
       footer={record?.attendanceStatus === "ATTENDED" ? "private" : "none"}>

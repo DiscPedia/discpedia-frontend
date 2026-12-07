@@ -1,4 +1,4 @@
-import backArrow from "../../assets/backArrow.svg";
+import BackButton from "../common/BackButton";
 
 interface Props {
   title: string;
@@ -8,13 +8,7 @@ interface Props {
 const AddCollectionHeader = ({ title, onBack }: Props) => {
   return (
     <header className="flex items-center gap-3 px-4 pt-4">
-      <button
-        type="button"
-        onClick={onBack}
-        className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center"
-      >
-        <img src={backArrow} alt="" className="h-5 w-5" />
-      </button>
+      <BackButton onClick={onBack} />
       <h1 className="text-base font-semibold text-gray-900 flex-1 text-center">
         {title}
       </h1>

@@ -1,42 +1,21 @@
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import BottomNav from "../components/common/BottomNav";
 import Header from "../components/common/Header";
 
-const pathMap: Record<number, string> = {
-  0: "/home",
-  1: "/search",
-  2: "/collection",
-  3: "/myPage",
-}; //
-
-const getActiveMenu = (pathname: string) => {
-    if (pathname.startsWith("/home")) return 0;
-    if (pathname.startsWith("/search")) return 1;
-    if (pathname.startsWith("/collection")) return 2;
-    if (pathname.startsWith("/myPage")) return 3;
-    return 0;
-  };
-
-const BackgroundPage = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  const activeMenu = getActiveMenu(location.pathname);
-
-  const handleMenuClick = (menuId: number) => {
-    const nextPath = pathMap[menuId];
-    if (nextPath && nextPath !== location.pathname) {
-      navigate(nextPath);
-    }
-  };
-
-  return (
-    <div className="w-full h-screen flex flex-col items-center justify-between">
+/**
+ * 탭 화면 레이아웃. 화면 높이에 맞추고 가운데만 스크롤해서
+ * 상단바와 하단 탭이 항상 같은 자리에 고정되게 한다.
+ */
+const BackgroundPage = () => (
+  <div className="flex h-dvh w-full flex-col overflow-hidden">
+    <div className="w-full shrink-0">
       <Header />
-      <Outlet />
-      <BottomNav activeMenu={activeMenu} handleMenuClick={handleMenuClick} />
     </div>
-  );
-};
+    <div className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto scrollbar-hide">
+      <Outlet />
+    </div>
+    <BottomNav />
+  </div>
+);
 
 export default BackgroundPage;

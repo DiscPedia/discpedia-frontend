@@ -5,18 +5,18 @@ import { concertErrorMessage } from "../../apis/concert/errors";
 import { getPerformance, type PerformanceDetail } from "../../apis/concert/performance";
 import { searchArtists, type Artist } from "../../apis/recommand/artist";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
+import { useGoBack } from "../../hooks/useGoBack";
 import { PerformanceInfo } from "../../components/concert/PerformanceInfo";
 import "./form.css";
 
 export default function ConcertFormPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const recordId = id ? Number(id) : null;
   const kopisId = id ? null : searchParams.get("kopisId");
 
   if (id && (recordId === null || !Number.isSafeInteger(recordId) || recordId <= 0)) {
-    return <ConcertScaffold title="관람 기록 수정" onBack={() => navigate("/concert-records")}><p className="concert-error" role="alert">올바르지 않은 관람 기록 주소예요.</p></ConcertScaffold>;
+    return <ConcertScaffold title="관람 기록 수정"><p className="concert-error" role="alert">올바르지 않은 관람 기록 주소예요.</p></ConcertScaffold>;
   }
 
   return <ConcertForm key={id ? `record:${id}` : `performance:${kopisId ?? ""}`} recordId={recordId} kopisId={kopisId} />;
@@ -24,6 +24,7 @@ export default function ConcertFormPage() {
 
 function ConcertForm({ recordId, kopisId }: { recordId: number | null; kopisId: string | null }) {
   const navigate = useNavigate();
+  const goBack = useGoBack(recordId ? `/concert-records/${recordId}` : "/concert-records");
   const [status, setStatus] = useState<AttendanceStatus>("PLANNED");
   const [artistName, setArtistName] = useState("");
   const [artistOptions, setArtistOptions] = useState<Artist[]>([]);
@@ -113,7 +114,10 @@ function ConcertForm({ recordId, kopisId }: { recordId: number | null; kopisId: 
       const record = recordId
         ? await updateConcertRecord(recordId, data)
         : await createConcertRecord(data);
-      navigate(`/concert-records/${record.concertRecordId}`, { replace: true });
+      // 수정은 들어온 상세로 돌아가고, 등록은 등록 화면을 새 상세로 바꿔 끼운다.
+      // 그래야 뒤로 가기가 작성 화면이나 같은 상세로 다시 오지 않는다.
+      if (recordId) goBack();
+      else navigate(`/concert-records/${record.concertRecordId}`, { replace: true });
     } catch (cause) {
       setError(concertErrorMessage(cause, "관람 기록을 저장하지 못했습니다."));
     } finally {
@@ -122,13 +126,13 @@ function ConcertForm({ recordId, kopisId }: { recordId: number | null; kopisId: 
   }
 
   return (
-    <ConcertScaffold title={recordId ? "관람 기록 수정" : "관람 기록 등록"} onBack={() => navigate(recordId ? `/concert-records/${recordId}` : "/concert-records")}
+    <ConcertScaffold title={recordId ? "관람 기록 수정" : "관람 기록 등록"} backFallback={recordId ? `/concert-records/${recordId}` : "/concert-records"}
       bottomAction={<button className="concert-primary" type="submit" form="concert-record-form" disabled={saving || loading || Boolean(loadError)}>{saving ? "저장 중..." : "관람 기록 저장"}</button>}>
       {loading ? <p className="concert-hint">{kopisId ? "공연 정보를 불러오는 중..." : "기록을 불러오는 중..."}</p> : loadError ? (
         <section className="concert-performance-error concert-card">
           <p className="concert-error" role="alert">{loadError}</p>
           <button type="button" onClick={() => { setLoadError(""); setLoading(true); setRetry((value) => value + 1); }}>다시 시도</button>
-          <Link to={recordId ? "/concert-records" : "/concert-records/new"}>{recordId ? "목록으로" : "직접 등록"}</Link>
+          <Link replace to={recordId ? "/concert-records" : "/concert-records/new"}>{recordId ? "목록으로" : "직접 등록"}</Link>
         </section>
       ) : (
         <form id="concert-record-form" className="concert-form" onSubmit={submit}>

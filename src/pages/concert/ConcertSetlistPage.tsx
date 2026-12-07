@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { getConcertRecord, putConcertSetlist, type ConcertRecord, type SetlistTrack } from "../../apis/concert/concert";
 import { concertErrorMessage } from "../../apis/concert/errors";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
+import { useGoBack } from "../../hooks/useGoBack";
 import { concertDateLabel } from "../../components/concert/concertDate";
 import "./setlist.css";
 
@@ -10,7 +11,9 @@ export default function ConcertSetlistPage() {
   const { id } = useParams();
   const recordId = Number(id);
   const validId = Number.isSafeInteger(recordId) && recordId > 0;
-  const navigate = useNavigate();
+  const recordPath = validId ? `/concert-records/${recordId}` : "/concert-records";
+  // 들어온 관람 기록 상세로 돌아간다. 상세를 다시 쌓으면 뒤로 가기에 두 번 남는다.
+  const goBack = useGoBack(recordPath);
   const [record, setRecord] = useState<ConcertRecord | null>(null);
   const [tracks, setTracks] = useState<SetlistTrack[]>([]);
   const [saving, setSaving] = useState(false);
@@ -56,7 +59,7 @@ export default function ConcertSetlistPage() {
       setSaving(true);
       setError("");
       await putConcertSetlist(recordId, { tracks: tracks.map((track, index) => ({ ...track, title: track.title.trim(), artistName: track.artistName.trim() === record.artist.name ? null : track.artistName.trim() || null, order: index + 1 })) });
-      navigate(`/concert-records/${recordId}`, { replace: true });
+      goBack();
     } catch (cause) {
       setError(concertErrorMessage(cause, "셋리스트를 저장하지 못했습니다."));
     } finally {
@@ -65,7 +68,7 @@ export default function ConcertSetlistPage() {
   }
 
   return (
-    <ConcertScaffold title="셋리스트 기록" onBack={() => navigate(validId ? `/concert-records/${recordId}` : "/concert-records")}
+    <ConcertScaffold title="셋리스트 기록" backFallback={recordPath}
       bottomAction={<button type="submit" form="concert-setlist-form" className="concert-primary" disabled={saving || !record || record.attendanceStatus !== "ATTENDED"}>{saving ? "저장 중..." : "셋리스트 저장"}</button>}>
       {record && <form id="concert-setlist-form" onSubmit={submit} className="concert-setlist-form">
         <div className="concert-setlist-summary concert-card"><strong>{record.concertName}</strong><span>{record.artist.name} · {concertDateLabel(record.concertDate)} · {record.venue}</span></div>

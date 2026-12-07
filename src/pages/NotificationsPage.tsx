@@ -1,7 +1,7 @@
+import BackButton from "../components/common/BackButton";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import backArrow from "../assets/backArrow.svg";
 import {
   albumIdFromNotification,
   getNotifications,
@@ -98,14 +98,7 @@ const NotificationsPage = () => {
     <div className="flex min-h-dvh w-full flex-col bg-[#F5F5F5]">
       <header className="shrink-0 bg-white">
         <div className="flex h-14 items-center gap-3 px-4">
-          <button
-            type="button"
-            onClick={() => goBack()}
-            className="p-1"
-            aria-label="뒤로 가기"
-          >
-            <img src={backArrow} alt="" className="h-6 w-6" />
-          </button>
+          <BackButton onClick={() => goBack()} />
           <h1 className="flex-1 text-xl font-bold text-gray-900">알림</h1>
           <button
             type="button"

@@ -1,5 +1,7 @@
+import BackButton from "../components/common/BackButton";
 import { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useGoBack } from "../hooks/useGoBack";
 import shareIcon from "../assets/share.svg";
 import trashIcon from "../assets/redTrashCan.svg";
 import pencilIcon from "../assets/pencil.svg";
@@ -7,7 +9,6 @@ import dollarIcon from "../assets/dollar.svg";
 import calendarIcon from "../assets/calendar.svg";
 import storeIcon from "../assets/store.svg";
 import conditionIcon from "../assets/condition.svg";
-import backArrow from "../assets/backArrow.svg";
 import { getHighQualityCoverUrl } from "../util/imageUtil";
 
 import {
@@ -28,6 +29,7 @@ const formatRate = (rate?: number, amount?: number) => {
 
 const CollectionDetailPage = () => {
   const navigate = useNavigate();
+  const goBack = useGoBack("/collection");
   const { collectionItemId } = useParams();
   const [item, setItem] = useState<CollectionItemDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -85,7 +87,8 @@ const CollectionDetailPage = () => {
     try {
       setIsDeleting(true);
       await deleteCollection(item.collectionItemId);
-      navigate("/collection", { replace: true });
+      // 들어온 화면(컬렉션 목록 등)으로 돌아간다. 목록을 새로 쌓으면 뒤로 가기에 지운 항목이 남는다.
+      goBack();
     } catch {
       window.alert("컬렉션 삭제에 실패했습니다.");
     } finally {
@@ -96,13 +99,7 @@ const CollectionDetailPage = () => {
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[#f5f5f5]">
       <header className="relative flex h-14 shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4">
-        <button
-          type="button"
-          onClick={() => navigate("/home")}
-          className="text-sm font-medium text-gray-700"
-        >
-          <img src={backArrow} alt="" className="h-6 w-6" />
-        </button>
+        <BackButton onClick={() => goBack()} />
         <div className="flex items-center gap-2">
           <button type="button" className="rounded-md p-2 hover:bg-gray-100">
             <img src={shareIcon} alt="공유" className="h-5 w-5" />

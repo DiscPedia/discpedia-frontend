@@ -1,3 +1,4 @@
+import BackButton from "../components/common/BackButton";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -111,14 +112,7 @@ const AiChatsPage = () => {
   return (
     <main className="flex min-h-dvh w-full flex-col bg-[#f5f5f6] text-[#151923]">
       <header className="flex h-17 shrink-0 items-center justify-between border-b border-black/5 bg-white px-4">
-        <button
-          type="button"
-          onClick={() => goBack()}
-          aria-label="뒤로 가기"
-          className="flex h-10 w-10 cursor-pointer items-center justify-start text-[32px] font-light"
-        >
-          ←
-        </button>
+        <BackButton onClick={() => goBack()} />
         <h1 className="text-lg font-extrabold">대화 목록</h1>
         <button
           type="button"
