@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { deleteConcertReview, getConcertRecord, putConcertReview, type ConcertRecord } from "../../apis/concert/concert";
 import { concertErrorMessage } from "../../apis/concert/errors";
 import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
+import { useGoBack } from "../../hooks/useGoBack";
 import { concertDateLabel } from "../../components/concert/concertDate";
 import "./review.css";
 
@@ -10,7 +11,9 @@ export default function ConcertReviewPage() {
   const { id } = useParams();
   const recordId = Number(id);
   const validId = Number.isSafeInteger(recordId) && recordId > 0;
-  const navigate = useNavigate();
+  const recordPath = validId ? `/concert-records/${recordId}` : "/concert-records";
+  // 들어온 관람 기록 상세로 돌아간다. 상세를 다시 쌓으면 뒤로 가기에 두 번 남는다.
+  const goBack = useGoBack(recordPath);
   const [record, setRecord] = useState<ConcertRecord | null>(null);
   const [rating, setRating] = useState(0);
   const [content, setContent] = useState("");
@@ -44,7 +47,7 @@ export default function ConcertReviewPage() {
       setSaving(true);
       setError("");
       await putConcertReview(recordId, { rating, content: content.trim() });
-      navigate(`/concert-records/${recordId}`, { replace: true });
+      goBack();
     } catch (cause) {
       setError(concertErrorMessage(cause, "후기를 저장하지 못했습니다."));
     } finally {
@@ -58,7 +61,7 @@ export default function ConcertReviewPage() {
       setSaving(true);
       setError("");
       await deleteConcertReview(recordId);
-      navigate(`/concert-records/${recordId}`, { replace: true });
+      goBack();
     } catch (cause) {
       setError(concertErrorMessage(cause, "후기를 삭제하지 못했습니다."));
     } finally {
@@ -67,7 +70,7 @@ export default function ConcertReviewPage() {
   }
 
   return (
-    <ConcertScaffold title={record?.review ? "관람 후기 수정" : "관람 후기 작성"} onBack={() => navigate(validId ? `/concert-records/${recordId}` : "/concert-records")}
+    <ConcertScaffold title={record?.review ? "관람 후기 수정" : "관람 후기 작성"} backFallback={recordPath}
       bottomAction={<button type="submit" form="concert-review-form" className="concert-primary" disabled={saving || !record || record.attendanceStatus !== "ATTENDED"}>{saving ? "저장 중..." : "후기 저장"}</button>}>
       {record && <form id="concert-review-form" onSubmit={submit} className="concert-review-form">
         <div className="concert-review-summary concert-card"><strong>{record.concertName}</strong><span>{record.artist.name} · {concertDateLabel(record.concertDate)} · {record.venue}</span></div>

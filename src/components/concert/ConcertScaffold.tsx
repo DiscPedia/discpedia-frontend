@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
-import backArrow from "../../assets/backArrow.svg";
+import BackButton from "../common/BackButton";
+import BottomNav from "../common/BottomNav";
 import "./concert.css";
 import { useGoBack } from "../../hooks/useGoBack";
 
@@ -10,7 +10,9 @@ type Props = {
   action?: { label: string; onClick: () => void };
   footer?: "navigation" | "private" | "none";
   bottomAction?: ReactNode;
+  /** 기본은 이전 화면으로. 이전 기록이 없을 때(주소로 바로 진입) 갈 곳은 backFallback. */
   onBack?: () => void;
+  backFallback?: string;
 };
 
 export function ConcertScaffold({
@@ -20,25 +22,17 @@ export function ConcertScaffold({
   footer = "none",
   bottomAction,
   onBack,
+  backFallback = "/concert-records",
 }: Props) {
-  const navigate = useNavigate();
-  const goBack = useGoBack();
+  const goBack = useGoBack(backFallback);
 
   return (
     <div className="concert-page">
-      <div className="concert-status" aria-hidden="true">
-        <span>9:41</span>
-        <span className="concert-status-icons">● ▰</span>
-      </div>
       <header className="concert-header">
-        <button
-          type="button"
+        <BackButton
           className="concert-back"
           onClick={onBack ?? (() => goBack())}
-          aria-label="뒤로 가기"
-        >
-          <img src={backArrow} alt="" />
-        </button>
+        />
         <h1>{title}</h1>
         {action ? (
           <button type="button" onClick={action.onClick}>
@@ -52,23 +46,7 @@ export function ConcertScaffold({
       {bottomAction && (
         <div className="concert-action-footer">{bottomAction}</div>
       )}
-      {footer === "navigation" && (
-        <nav className="concert-nav" aria-label="하단 탐색">
-          <button type="button" onClick={() => navigate("/home")}>
-            홈
-          </button>
-          <button
-            type="button"
-            className="active"
-            onClick={() => navigate("/concert-records")}
-          >
-            관람 기록
-          </button>
-          <button type="button" onClick={() => navigate("/myPage")}>
-            마이
-          </button>
-        </nav>
-      )}
+      {footer === "navigation" && <BottomNav />}
       {footer === "private" && (
         <footer className="concert-private-footer">
           내 기록만 볼 수 있어요

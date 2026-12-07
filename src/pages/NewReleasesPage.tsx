@@ -1,3 +1,4 @@
+import BackButton from "../components/common/BackButton";
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -69,14 +70,7 @@ const NewReleasesPage = () => {
     <main className="flex-1 w-full overflow-y-auto scrollbar-hide bg-[#F5F5F5]">
       <div className="flex flex-col gap-6 px-4 pb-10 pt-4">
         <header className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => goBack()}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-lg shadow-sm"
-            aria-label="뒤로가기"
-          >
-            ←
-          </button>
+          <BackButton onClick={() => goBack()} />
           <h1 className="text-2xl font-bold">새로 나온 음반</h1>
         </header>
         <AlbumFilterBar

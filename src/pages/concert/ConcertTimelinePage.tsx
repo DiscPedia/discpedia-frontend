@@ -52,7 +52,7 @@ export default function ConcertTimelinePage() {
   ));
 
   return (
-    <ConcertScaffold title="관람 기록" footer="navigation" onBack={() => navigate("/myPage")} action={{ label: "+ 등록", onClick: () => navigate("/concert-records/new") }}>
+    <ConcertScaffold title="관람 기록" footer="navigation" backFallback="/myPage" action={{ label: "+ 등록", onClick: () => navigate("/concert-records/new") }}>
       <PerformanceSearchSection />
       <div className="concert-list-heading"><h2>나의 콘서트</h2><span>{totalItems}개의 기록</span></div>
       {loading && request.page === 0 ? <p className="concert-hint">기록을 불러오는 중...</p> : null}

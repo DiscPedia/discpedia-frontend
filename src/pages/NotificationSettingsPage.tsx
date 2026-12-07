@@ -1,6 +1,6 @@
+import BackButton from "../components/common/BackButton";
 import { useEffect, useState } from "react";
 
-import backArrow from "../assets/backArrow.svg";
 import {
   getNotificationSettings,
   updateNotificationSettings,
@@ -108,14 +108,10 @@ const NotificationSettingsPage = () => {
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[#F5F5F5]">
       <header className="relative flex h-14 shrink-0 items-center bg-white px-4">
-        <button
-          type="button"
-          className="absolute left-4 top-1/2 z-10 -translate-y-1/2 p-1"
+        <BackButton
           onClick={() => goBack()}
-          aria-label="뒤로 가기"
-        >
-          <img src={backArrow} alt="" className="h-6 w-6" />
-        </button>
+          className="absolute left-4 top-1/2 z-10 -translate-y-1/2"
+        />
         <h1 className="w-full text-center text-base font-semibold text-gray-900">
           알림 설정
         </h1>

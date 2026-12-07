@@ -1,7 +1,8 @@
+import BackButton from "../components/common/BackButton";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useGoBack } from "../hooks/useGoBack";
 
-import backArrow from "../assets/backArrow.svg";
 import trashIcon from "../assets/trashCan.svg";
 import writeIcon from "../assets/write.svg";
 
@@ -15,6 +16,7 @@ const MyReviewPage = () => {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const navigate = useNavigate();
+  const goBack = useGoBack("/myPage");
 
   useEffect(() => {
     let cancelled = false;
@@ -72,14 +74,10 @@ const MyReviewPage = () => {
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[#f5f5f5]">
       <header className="relative flex h-14 shrink-0 items-center border-b border-gray-200 bg-white px-4">
-        <button
-          type="button"
-          className="absolute left-4 top-1/2 z-10 -translate-y-1/2 p-1"
-          onClick={() => navigate("/myPage")}
-          aria-label="뒤로 가기"
-        >
-          <img src={backArrow} alt="" className="h-6 w-6" />
-        </button>
+        <BackButton
+          onClick={() => goBack()}
+          className="absolute left-4 top-1/2 z-10 -translate-y-1/2"
+        />
         <h1 className="w-full text-center text-base font-semibold text-gray-900">
           내 리뷰 모아보기
         </h1>
