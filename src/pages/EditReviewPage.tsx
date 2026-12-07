@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 
 import { updateReview } from "../apis/review";
 import { findMyReview } from "../apis/mypage/myreview";
@@ -28,11 +28,11 @@ type EditReviewState = {
 };
 
 const EditReviewPage = () => {
-  const navigate = useNavigate();
-  const goBack = useGoBack();
   const location = useLocation();
   const { reviewId: reviewIdParam } = useParams();
   const state = (location.state as EditReviewState | null) ?? {};
+  // returnTo는 주소로 바로 들어와 돌아갈 곳이 없을 때만 쓴다.
+  const goBack = useGoBack(state.returnTo);
   const reviewId = Number(reviewIdParam);
   const invalidReviewId = !Number.isFinite(reviewId);
   const [album, setAlbum] = useState(state.album);
@@ -89,11 +89,9 @@ const EditReviewPage = () => {
         rating,
         content: content.trim(),
       });
-      if (state.returnTo) {
-        navigate(state.returnTo, { replace: true });
-      } else {
-        goBack();
-      }
+      // 진입한 화면(상세·내 리뷰)으로 돌아간다. 상세를 replace로 다시 쌓으면
+      // 뒤로 가기에 상세가 두 번 남는다.
+      goBack();
     } catch {
       window.alert("리뷰 수정에 실패했습니다.");
     } finally {

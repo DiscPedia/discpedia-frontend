@@ -139,9 +139,14 @@ const AddCollectionsPage = () => {
           purchasePlace: store || undefined,
           memo: memo || undefined,
         });
-        navigate(`/collection/${routeState.collectionItemId}`, {
-          replace: true,
-        });
+        // 들어온 컬렉션 상세로 돌아간다 (상세를 다시 쌓으면 뒤로 가기에 두 번 남는다).
+        if (location.key === "default") {
+          navigate(`/collection/${routeState.collectionItemId}`, {
+            replace: true,
+          });
+        } else {
+          goBack();
+        }
         return;
       }
 
@@ -154,7 +159,8 @@ const AddCollectionsPage = () => {
         purchasePlace: store || undefined,
         memo: memo || undefined,
       });
-      navigate(`/collection/${data.collectionItemId}`);
+      // 등록 화면을 새 컬렉션 상세로 바꿔 끼워, 뒤로 가기가 등록 화면이 아니라 진입한 앨범 상세로 가게 한다.
+      navigate(`/collection/${data.collectionItemId}`, { replace: true });
     } catch {
       window.alert(
         isEdit ? "컬렉션 수정에 실패했습니다." : "컬렉션 등록에 실패했습니다.",

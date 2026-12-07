@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 
 import { getAlbumDetail, type AlbumDetail } from "../apis/aladin";
 import { createReview } from "../apis/review";
@@ -9,10 +9,10 @@ import { getHighQualityCoverUrl } from "../util/imageUtil";
 import { useGoBack } from "../hooks/useGoBack";
 
 const WriteReviewPage = () => {
-  const navigate = useNavigate();
-  const goBack = useGoBack();
   const location = useLocation();
   const { id } = useParams();
+  // 주소로 바로 들어온 경우엔 돌아갈 곳이 없으니 그 앨범 상세로 보낸다.
+  const goBack = useGoBack(`/detail/${id}`);
   const aladinItemId = Number(id);
   const invalidAlbumId = !Number.isFinite(aladinItemId);
   const stateAlbum = (location.state as { album?: AlbumDetail } | null)?.album;
@@ -71,7 +71,9 @@ const WriteReviewPage = () => {
         rating,
         content: content.trim(),
       });
-      navigate(`/detail/${aladinItemId}`);
+      // 상세를 새로 쌓으면 뒤로 가기가 작성 화면으로 돌아온다. 작성 화면을 빠져나가
+      // 원래 상세로 돌아가면 상세가 다시 마운트되며 새 리뷰를 불러온다.
+      goBack();
     } catch {
       window.alert("리뷰 작성에 실패했습니다.");
     } finally {
