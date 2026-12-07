@@ -12,6 +12,8 @@ import UsedAlbumsPage from "./pages/UsedAlbumsPage";
 import CollectionPage from "./pages/CollectionPage";
 import MyPage from "./pages/MyPage";
 import LoginPage from "./pages/LoginPage";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
+import AccountDeletionPage from "./pages/AccountDeletionPage";
 import DetailPage from "./pages/DetailPage";
 import AddCollectionsPage from "./pages/AddCollectionsPage";
 import RecommandPage from "./pages/RecommandPage";
@@ -42,6 +44,9 @@ const router = createBrowserRouter([
     path: "/login",
     element: <LoginPage />,
   },
+  // 로그인 없이 열린다 (스토어 등록정보에 쓰는 주소)
+  { path: "/privacy", element: <PrivacyPolicyPage /> },
+  { path: "/account-deletion", element: <AccountDeletionPage /> },
   {
     path: "/login/oauth2/code/kakao",
     element: <Login />,
