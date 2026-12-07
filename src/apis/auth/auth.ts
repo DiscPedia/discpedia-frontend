@@ -69,3 +69,10 @@ export async function completeOAuthLogin(
       sessionStorage.removeItem("oauth_state");
     }
   }
+
+/** 회원 탈퇴. 서버가 계정과 모든 데이터를 지우고 refresh_token 쿠키도 만료시킨다. */
+export async function deleteAccount() {
+  await call("/api/v1/me", "DELETE");
+  clearAccessToken();
+  sessionStorage.removeItem("oauth_state");
+}
