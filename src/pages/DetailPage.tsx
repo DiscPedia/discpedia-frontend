@@ -355,7 +355,10 @@ const DetailPage = () => {
       setReportTarget(null);
       window.alert("신고가 접수됐어요. 검토 후 조치할게요.");
     } catch (error) {
-      if (error instanceof ApiError && error.status === 400) {
+      if (
+        error instanceof ApiError &&
+        error.errorCode === "CANNOT_REPORT_OWN_REVIEW"
+      ) {
         window.alert("내 리뷰는 신고할 수 없어요.");
       } else if (error instanceof ApiError && error.status === 404) {
         window.alert("이미 삭제된 리뷰예요.");
