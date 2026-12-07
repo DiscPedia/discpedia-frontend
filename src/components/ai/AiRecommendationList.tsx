@@ -1,5 +1,6 @@
 import type { AiRecommendationCard } from "../../apis/ai/recommendation";
 import { getHighQualityCoverUrl } from "../../util/imageUtil";
+import { ChevronRightIcon } from "../common/icons";
 
 type AiRecommendationListProps = {
   items: AiRecommendationCard[];
@@ -62,15 +63,13 @@ const AiRecommendationList = ({
                   </span>
                 )}
                 {album.wishlisted && (
-                  <span className="rounded-md bg-[#fff1ec] px-1.5 py-0.5 text-[11px] text-[#e2622a]">
+                  <span className="rounded-md bg-brand-soft px-1.5 py-0.5 text-[11px] text-[#e2622a]">
                     위시리스트에 담음
                   </span>
                 )}
               </div>
             </div>
-            <span className="text-lg text-[#ff6d28]" aria-hidden="true">
-              ›
-            </span>
+            <ChevronRightIcon className="h-4 w-4 shrink-0 text-brand" />
           </button>
         );
       })}

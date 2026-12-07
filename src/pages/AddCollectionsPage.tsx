@@ -172,12 +172,12 @@ const AddCollectionsPage = () => {
 
   if (!record) {
     return (
-      <main className="flex-1 w-full bg-[#F5F5F5] px-5 pb-24">
+      <main className="flex-1 w-full bg-page pb-24">
         <AddCollectionHeader
           title={isEdit ? "컬렉션 수정" : "내 컬렉션 추가"}
           onBack={() => goBack()}
         />
-        <p className="mt-8 text-center text-sm text-gray-500">
+        <p className="mt-8 px-5 text-center text-sm text-gray-600">
           음반 정보를 불러올 수 없습니다.
           <br />
           상세 페이지에서 다시 시도해 주세요.
@@ -187,7 +187,7 @@ const AddCollectionsPage = () => {
   }
 
   return (
-    <main className="flex-1 w-full bg-[#F5F5F5] pb-24">
+    <main className="flex-1 w-full bg-page pb-24">
       <AddCollectionHeader
         title={isEdit ? "컬렉션 수정" : "내 컬렉션 추가"}
         onBack={() => goBack()}

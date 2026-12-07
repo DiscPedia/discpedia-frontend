@@ -1,4 +1,3 @@
-import BackButton from "../components/common/BackButton";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 
@@ -7,6 +6,7 @@ import { findMyReview } from "../apis/mypage/myreview";
 import { StarRatingInput } from "../components/common/StarRatingInput";
 import { getHighQualityCoverUrl } from "../util/imageUtil";
 import { useGoBack } from "../hooks/useGoBack";
+import PageHeader, { HeaderAction } from "../components/common/PageHeader";
 
 type EditReviewAlbumState = {
   aladinItemId?: number;
@@ -101,22 +101,19 @@ const EditReviewPage = () => {
 
   return (
     <main className="flex min-h-dvh w-full flex-col bg-white">
-      <header className="relative flex h-14 shrink-0 items-center border-b border-gray-100 px-4">
-        <BackButton onClick={() => goBack()} className="absolute left-4" />
-        <h1 className="w-full text-center text-base font-semibold text-gray-900">
-          리뷰 수정
-        </h1>
-        <button
-          type="button"
-          disabled={!canSubmit}
-          onClick={handleSubmit}
-          className={`absolute right-4 text-sm font-medium ${
-            canSubmit ? "text-blue-500" : "text-gray-300"
-          }`}
-        >
-          {isSubmitting ? "수정 중" : "수정"}
-        </button>
-      </header>
+      <PageHeader
+        title="리뷰 수정"
+        onBack={goBack}
+        right={
+          <HeaderAction
+            onClick={handleSubmit}
+            disabled={!canSubmit}
+            tone="primary"
+          >
+            {isSubmitting ? "수정 중" : "수정"}
+          </HeaderAction>
+        }
+      />
 
       <section className="flex flex-col items-center border-b border-gray-100 px-5 pb-6 pt-8">
         <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl bg-gray-200">

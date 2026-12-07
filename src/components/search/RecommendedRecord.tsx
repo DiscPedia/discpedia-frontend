@@ -3,7 +3,7 @@ const RecommendedRecord = () => {
     <div className="bg-white rounded-3xl border border-gray-100 shadow-md overflow-hidden">
       <div className="p-4 bg-gradient-to-b from-[#F6D7D7] to-white">
         <div className="flex items-center justify-between text-[10px] font-semibold">
-          <span className="bg-blue-500 text-white px-2 py-0.5 rounded-full">
+          <span className="bg-info text-white px-2 py-0.5 rounded-full">
             NEW
           </span>
           <span className="bg-black text-white px-2 py-0.5 rounded-full">

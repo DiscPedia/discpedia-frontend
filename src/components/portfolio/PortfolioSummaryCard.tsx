@@ -1,3 +1,5 @@
+import { TrendDownIcon, TrendUpIcon } from "../common/icons";
+
 type PortfolioSummaryCardProps = {
   totalValue: number;
   changeAmount: number | null;
@@ -41,7 +43,7 @@ const PortfolioSummaryCard = ({
           }`}
         >
           {changeRate !== null && changeRate !== 0 && (
-            <span aria-hidden="true">{badgeIsUp ? "↗" : "↘"}</span>
+            (badgeIsUp ? <TrendUpIcon className="h-3 w-3" strokeWidth={2.5} /> : <TrendDownIcon className="h-3 w-3" strokeWidth={2.5} />)
           )}
           {changeRate === null
             ? "—"

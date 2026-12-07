@@ -1,4 +1,5 @@
 import BackButton from "../common/BackButton";
+import { ExternalLinkIcon, HeartIcon } from "../common/icons";
 
 interface Props {
   onBack: () => void;
@@ -19,19 +20,18 @@ const DetailHeader = ({ onBack, onLike, onShare, liked = false }: Props) => {
           aria-label={liked ? "위시리스트에서 삭제" : "위시리스트에 추가"}
           aria-pressed={liked}
         >
-          <span
-            className={`text-xl leading-none ${liked ? "text-red-500" : "text-gray-900"}`}
-          >
-            {liked ? "♥" : "♡"}
-          </span>
+          <HeartIcon
+            filled={liked}
+            className={`h-5 w-5 ${liked ? "text-red-500" : "text-gray-900"}`}
+          />
         </button>
         <button
           type="button"
           onClick={onShare}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/5"
-          aria-label="open product page"
+          aria-label="판매 페이지 열기"
         >
-          <span className="text-lg">↗</span>
+          <ExternalLinkIcon className="h-5 w-5 text-gray-900" />
         </button>
       </div>
     </div>

@@ -12,6 +12,7 @@ import UsedAlbumsPage from "./pages/UsedAlbumsPage";
 import CollectionPage from "./pages/CollectionPage";
 import MyPage from "./pages/MyPage";
 import LoginPage from "./pages/LoginPage";
+import ErrorPage from "./pages/ErrorPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import AccountDeletionPage from "./pages/AccountDeletionPage";
 import DetailPage from "./pages/DetailPage";
@@ -36,91 +37,103 @@ import ConcertSetlistPage from "./pages/concert/ConcertSetlistPage";
 
 const router = createBrowserRouter([
   {
-    // 로그인했으면 홈, 아니면 ProtectedRoute가 로그인 화면으로 보낸다.
-    path: "/",
-    element: <Navigate to="/home" replace />,
-  },
-  {
-    path: "/login",
-    element: <LoginPage />,
-  },
-  // 로그인 없이 열린다 (스토어 등록정보에 쓰는 주소)
-  { path: "/privacy", element: <PrivacyPolicyPage /> },
-  { path: "/account-deletion", element: <AccountDeletionPage /> },
-  {
-    path: "/login/oauth2/code/kakao",
-    element: <Login />,
-  },
-  {
-    path: "/login/oauth2/code/google",
-    element: <Login />,
-  },
-  {
-    element: <ProtectedRoute />,
+    // 화면을 그리다 오류가 나면 안내 화면을 보여 준다.
+    errorElement: <ErrorPage />,
     children: [
-      { path: "/concert-records", element: <ConcertTimelinePage /> },
-      { path: "/concert-records/new", element: <ConcertFormPage /> },
-      { path: "/concert-records/:id", element: <ConcertDetailPage /> },
-      { path: "/concert-records/:id/review", element: <ConcertReviewPage /> },
-      { path: "/concert-records/:id/setlist", element: <ConcertSetlistPage /> },
-      { path: "/concert-records/:id/edit", element: <ConcertFormPage /> },
       {
-        path: "/portfolio",
-        element: <PortfolioPage />,
+        // 로그인했으면 홈, 아니면 ProtectedRoute가 로그인 화면으로 보낸다.
+        path: "/",
+        element: <Navigate to="/home" replace />,
       },
       {
-        path: "/recommand",
-        element: <RecommandPage />,
+        path: "/login",
+        element: <LoginPage />,
+      },
+      // 로그인 없이 열린다 (스토어 등록정보에 쓰는 주소)
+      { path: "/privacy", element: <PrivacyPolicyPage /> },
+      { path: "/account-deletion", element: <AccountDeletionPage /> },
+      {
+        path: "/login/oauth2/code/kakao",
+        element: <Login />,
       },
       {
-        path: "/ai-chat",
-        element: <AiChatPage />,
+        path: "/login/oauth2/code/google",
+        element: <Login />,
       },
       {
-        path: "/ai-chats",
-        element: <AiChatsPage />,
-      },
-      {
-        path: "/notifications",
-        element: <NotificationsPage />,
-      },
-      {
-        path: "/notification-settings",
-        element: <NotificationSettingsPage />,
-      },
-      {
-        path: "/myReview",
-        element: <MyReviewPage />,
-      },
-      {
-        path: "/review/write/:id",
-        element: <WriteReviewPage />,
-      },
-      {
-        path: "/review/edit/:reviewId",
-        element: <EditReviewPage />,
-      },
-      { path: "/collection/add/:id", element: <AddCollectionsPage /> },
-      { path: "/detail/:id", element: <DetailPage /> },
-      {
-        path: "/collection/:collectionItemId",
-        element: <CollectionDetailPage />,
-      },
-      {
-        element: <BackgroundPage />,
+        element: <ProtectedRoute />,
         children: [
-          { path: "home", element: <HomePage /> },
-          { path: "new-releases", element: <NewReleasesPage /> },
-          { path: "used-albums", element: <UsedAlbumsPage /> },
-          { path: "search", element: <SearchPage /> },
-          { path: "collection", element: <CollectionPage /> },
-          { path: "myPage", element: <MyPage /> },
+          { path: "/concert-records", element: <ConcertTimelinePage /> },
+          { path: "/concert-records/new", element: <ConcertFormPage /> },
+          { path: "/concert-records/:id", element: <ConcertDetailPage /> },
+          {
+            path: "/concert-records/:id/review",
+            element: <ConcertReviewPage />,
+          },
+          {
+            path: "/concert-records/:id/setlist",
+            element: <ConcertSetlistPage />,
+          },
+          { path: "/concert-records/:id/edit", element: <ConcertFormPage /> },
+          {
+            path: "/portfolio",
+            element: <PortfolioPage />,
+          },
+          {
+            path: "/recommand",
+            element: <RecommandPage />,
+          },
+          {
+            path: "/ai-chat",
+            element: <AiChatPage />,
+          },
+          {
+            path: "/ai-chats",
+            element: <AiChatsPage />,
+          },
+          {
+            path: "/notifications",
+            element: <NotificationsPage />,
+          },
+          {
+            path: "/notification-settings",
+            element: <NotificationSettingsPage />,
+          },
+          {
+            path: "/myReview",
+            element: <MyReviewPage />,
+          },
+          {
+            path: "/review/write/:id",
+            element: <WriteReviewPage />,
+          },
+          {
+            path: "/review/edit/:reviewId",
+            element: <EditReviewPage />,
+          },
+          { path: "/collection/add/:id", element: <AddCollectionsPage /> },
+          { path: "/detail/:id", element: <DetailPage /> },
+          {
+            path: "/collection/:collectionItemId",
+            element: <CollectionDetailPage />,
+          },
+          {
+            element: <BackgroundPage />,
+            children: [
+              { path: "home", element: <HomePage /> },
+              { path: "new-releases", element: <NewReleasesPage /> },
+              { path: "used-albums", element: <UsedAlbumsPage /> },
+              { path: "search", element: <SearchPage /> },
+              { path: "collection", element: <CollectionPage /> },
+              { path: "myPage", element: <MyPage /> },
+            ],
+          },
         ],
       },
+      // 없는 주소도 같은 규칙으로 보낸다.
+      { path: "*", element: <Navigate to="/home" replace /> },
     ],
   },
-  // 없는 주소도 같은 규칙으로 보낸다.
-  { path: "*", element: <Navigate to="/home" replace /> },
 ]);
 
 function App() {

@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { searchAlbums, type AlbumSearchItem } from "../apis/aladin";
 import Record from "../components/common/Record";
+import searchIcon from "../assets/search.svg";
 import { useNewReleases } from "../hooks/useNewReleases";
 
 const toRecordItem = (item: AlbumSearchItem) => ({
@@ -99,23 +100,24 @@ const SearchPage = () => {
   const title = isSearching ? "검색 결과" : "새로 나온 음반";
 
   return (
-    <main className="flex-1 w-full overflow-y-auto scrollbar-hide bg-[#F5F5F5]">
+    <main className="flex-1 w-full overflow-y-auto scrollbar-hide bg-page">
       <div className="px-4 pb-10 pt-4 flex flex-col gap-6">
         <section className="w-full">
           <div className="bg-white rounded-full px-4 py-3 flex items-center gap-3 shadow-sm border border-gray-100">
-            <div className="w-5 h-5 rounded-full border-2 border-gray-300" />
+            <img src={searchIcon} alt="" className="h-5 w-5" />
             <input
               type="text"
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
               placeholder="아티스트, 앨범명, 장르 검색"
-              className="flex-1 text-sm text-gray-700 placeholder:text-gray-400 bg-transparent"
+              aria-label="음반 검색"
+              className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 placeholder:text-gray-500"
             />
           </div>
         </section>
-        <div className="text-2xl font-bold pl-3">{title}</div>
+        <h1 className="text-xl font-bold text-gray-900">{title}</h1>
         {loading && (
-          <section className="grid grid-cols-2 gap-6">
+          <section className="grid grid-cols-2 gap-4">
             {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
@@ -138,7 +140,7 @@ const SearchPage = () => {
               : "새로 나온 음반이 없습니다."}
           </div>
         )}
-        <section className="grid grid-cols-2 gap-6">
+        <section className="grid grid-cols-2 gap-4">
           {!loading &&
             !error &&
             records.map((item) => <Record key={item.id} item={item} />)}

@@ -15,7 +15,7 @@ const LoginPage = () => {
   if (isLoggedIn) return <Navigate to="/home" replace />;
 
   return (
-    <main className="flex h-dvh w-full flex-col items-center justify-between bg-[#f3f3f3] px-5 py-10">
+    <main className="flex h-dvh w-full flex-col items-center justify-between bg-page px-5 py-10">
       <section className="flex flex-1 flex-col items-center justify-center">
         <img
           src={displayIcon}

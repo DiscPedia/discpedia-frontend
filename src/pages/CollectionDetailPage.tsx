@@ -97,7 +97,7 @@ const CollectionDetailPage = () => {
   };
 
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-[#f5f5f5]">
+    <div className="flex min-h-dvh w-full flex-col bg-page">
       <header className="relative flex h-14 shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4">
         <BackButton onClick={() => goBack()} />
         <div className="flex items-center gap-2">
@@ -150,7 +150,7 @@ const CollectionDetailPage = () => {
             </section>
             <section className="rounded-2xl border border-gray-200 bg-white p-4">
               <p className="text-xs text-gray-500">현재 추정 시세</p>
-              <p className="mt-1 text-3xl font-extrabold text-[#2B5FFF]">
+              <p className="mt-1 text-3xl font-extrabold text-info">
                 {formatWon(item.currentEstimatedPrice ?? item.album.listPrice)}
               </p>
               {priceDiff && (

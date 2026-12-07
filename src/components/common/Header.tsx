@@ -34,7 +34,7 @@ const Header = () => {
             onClick={() => navigate("/home", { replace: true })}
           >
             <h1 className="font-['Raleway'] text-[38px] leading-none tracking-tight">
-              <span className="text-[#FFD700] font-light">Disc</span>
+              <span className="text-[#FFDC39] font-light">Disc</span>
               <span className="text-[#111111] font-light">Pedia</span>
             </h1>
           </button>
@@ -56,7 +56,7 @@ const Header = () => {
           >
             <img src={AlarmIcon} alt="" className="h-11 w-11" />
             {hasUnread && (
-              <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ED732E]" />
+              <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-brand" />
             )}
           </button>
         </div>

@@ -31,7 +31,7 @@ const SettingToggleRow = ({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-        checked ? "bg-[#ED732E]" : "bg-gray-300"
+        checked ? "bg-brand" : "bg-gray-300"
       }`}
     >
       <span

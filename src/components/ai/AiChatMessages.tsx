@@ -60,9 +60,9 @@ const AiChatMessages = ({
             <div
               className={`max-w-[calc(100%-82px)] rounded-[22px] px-4 py-3 text-sm leading-6 shadow-sm ${
                 message.role === "user"
-                  ? "rounded-tr-md bg-[#f3732a] text-white"
+                  ? "rounded-tr-md bg-brand text-white"
                   : message.isError
-                    ? "rounded-tl-md bg-[#fff1ec] text-[#b7431d]"
+                    ? "rounded-tl-md bg-brand-soft text-brand-ink"
                     : "rounded-tl-md bg-white text-[#1f2632]"
               }`}
             >

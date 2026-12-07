@@ -395,7 +395,7 @@ const DetailPage = () => {
     const status = loadError instanceof ApiError ? loadError.status : undefined;
 
     return (
-      <main className="flex-1 w-full bg-[#F5F5F5]">
+      <main className="flex-1 w-full bg-page">
         <DetailHeader onBack={() => goBack()} />
         <div className="flex flex-col items-center px-5 pt-20 text-center">
           <p className="text-sm text-gray-500">
@@ -422,7 +422,7 @@ const DetailPage = () => {
 
   if (loading) {
     return (
-      <main className="flex-1 w-full bg-[#F5F5F5] pb-24">
+      <main className="flex-1 w-full bg-page pb-24">
         <div className="relative">
           <section className="relative w-full h-70 bg-linear-to-b from-[#DCD0F1] to-[#F4F1FA] flex items-center justify-center">
             <div className="w-37.5 h-37.5 rounded-2xl bg-white/60 shadow-xl animate-pulse" />
@@ -440,7 +440,7 @@ const DetailPage = () => {
 
   if (!album) {
     return (
-      <main className="flex-1 w-full bg-[#F5F5F5]">
+      <main className="flex-1 w-full bg-page">
         <DetailHeader onBack={() => goBack()} />
         <div className="px-5 pt-20 text-center text-sm text-gray-500">
           음반 상세 정보를 불러오지 못했습니다.
@@ -457,7 +457,7 @@ const DetailPage = () => {
   );
 
   return (
-    <main className="flex-1 w-full bg-[#F5F5F5] pb-24">
+    <main className="flex-1 w-full bg-page pb-24">
       <div className="relative">
         <AlbumHero coverAlt={album.title} coverImageUrl={album.coverImageUrl} />
         <DetailHeader

@@ -1,4 +1,5 @@
 import type { PortfolioGenre } from "../../apis/portfolio/portfolio";
+import { PieIcon } from "../common/icons";
 
 type PortfolioGenreChartProps = {
   genres: PortfolioGenre[];
@@ -42,7 +43,7 @@ const PortfolioGenreChart = ({ genres, albumCount }: PortfolioGenreChartProps) =
     return (
       <section>
         <h2 className="flex items-center gap-1.5 text-lg font-extrabold text-[#1f2937]">
-          <span aria-hidden="true" className="text-[19px] leading-none">◔</span>
+          <PieIcon className="h-[18px] w-[18px] text-gray-500" />
           장르별 분포
         </h2>
         <div className="mt-3 flex min-h-48 items-center justify-center rounded-[20px] border border-[#e8e9ed] bg-white px-6 text-center text-sm leading-6 text-[#98a1b0] shadow-sm shadow-black/[0.05]">
@@ -70,7 +71,7 @@ const PortfolioGenreChart = ({ genres, albumCount }: PortfolioGenreChartProps) =
   return (
     <section>
       <h2 className="flex items-center gap-1.5 text-lg font-extrabold text-[#1f2937]">
-        <span aria-hidden="true" className="text-[19px] leading-none">◔</span>
+        <PieIcon className="h-[18px] w-[18px] text-gray-500" />
         장르별 분포
       </h2>
       <div className="mt-3 rounded-[20px] border border-[#e8e9ed] bg-white px-4 py-5 shadow-sm shadow-black/[0.05]">

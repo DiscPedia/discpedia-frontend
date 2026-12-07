@@ -1,4 +1,3 @@
-import BackButton from "../components/common/BackButton";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useGoBack } from "../hooks/useGoBack";
@@ -10,6 +9,7 @@ import { getMyReviews, type MyReviewItem } from "../apis/mypage/myreview";
 import { deleteReview } from "../apis/review";
 import { StarRow } from "../components/common/StarRow";
 import { getHighQualityCoverUrl } from "../util/imageUtil";
+import PageHeader from "../components/common/PageHeader";
 
 const MyReviewPage = () => {
   const [items, setItems] = useState<MyReviewItem[]>([]);
@@ -72,16 +72,8 @@ const MyReviewPage = () => {
   };
 
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-[#f5f5f5]">
-      <header className="relative flex h-14 shrink-0 items-center border-b border-gray-200 bg-white px-4">
-        <BackButton
-          onClick={() => goBack()}
-          className="absolute left-4 top-1/2 z-10 -translate-y-1/2"
-        />
-        <h1 className="w-full text-center text-base font-semibold text-gray-900">
-          내 리뷰 모아보기
-        </h1>
-      </header>
+    <div className="flex min-h-dvh w-full flex-col bg-page">
+      <PageHeader title="내 리뷰 모아보기" onBack={goBack} />
       <div className="flex-1 overflow-y-auto scrollbar-hide px-4 pb-8 pt-3">
         {loading && (
           <div className="rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-500 shadow-sm shadow-gray-200/50">

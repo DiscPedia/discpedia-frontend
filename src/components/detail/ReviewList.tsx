@@ -1,4 +1,5 @@
 import type { ReviewItem, ReviewSort } from "../../apis/review";
+import { HeartIcon, StarIcon } from "../common/icons";
 
 interface Props {
   items: ReviewItem[];
@@ -107,31 +108,37 @@ const ReviewList = ({
                       {item.writer.nickname}
                     </span>
                   </div>
-                  <div className="shrink-0 text-xs text-yellow-500">
-                    ★ {item.rating}
+                  <div className="flex shrink-0 items-center gap-1 text-xs font-semibold text-gray-700 tabular-nums">
+                    <StarIcon className="h-3.5 w-3.5 text-star" />
+                    {item.rating}
                   </div>
                 </div>
-                <p className="text-xs text-gray-600 mt-2 leading-relaxed">
+                <p className="mt-2 whitespace-pre-wrap text-[13px] leading-relaxed text-gray-700">
                   {item.content}
                 </p>
-                <div className="mt-3 flex items-center justify-between text-xs text-gray-400">
+                <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
                   <span>{formatDate(item.createdAt)}</span>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => onToggleLike?.(item)}
-                      className={`font-medium ${
-                        item.likedByMe ? "text-red-500" : "text-gray-400"
+                      className={`-my-2 flex items-center gap-1 py-2 font-medium tabular-nums ${
+                        item.likedByMe ? "text-red-500" : "text-gray-500"
                       }`}
                       aria-label={item.likedByMe ? "좋아요 취소" : "좋아요"}
+                      aria-pressed={item.likedByMe}
                     >
-                      {item.likedByMe ? "♥" : "♡"} {item.likeCount}
+                      <HeartIcon
+                        filled={item.likedByMe}
+                        className="h-3.5 w-3.5"
+                      />
+                      {item.likeCount}
                     </button>
                     {!isMine && onReport && (
                       <button
                         type="button"
                         onClick={() => onReport(item)}
-                        className="font-medium text-gray-400"
+                        className="-my-2 py-2 font-medium text-gray-500"
                         aria-label={`${item.writer.nickname}님의 리뷰 신고`}
                       >
                         신고
@@ -142,14 +149,14 @@ const ReviewList = ({
                         <button
                           type="button"
                           onClick={() => onEdit?.(item)}
-                          className="font-medium text-gray-500"
+                          className="-my-2 py-2 font-medium text-gray-600"
                         >
                           수정
                         </button>
                         <button
                           type="button"
                           onClick={() => onDelete?.(item)}
-                          className="font-medium text-red-400"
+                          className="-my-2 py-2 font-medium text-red-500"
                         >
                           삭제
                         </button>

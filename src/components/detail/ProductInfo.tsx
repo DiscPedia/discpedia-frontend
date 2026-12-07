@@ -10,7 +10,7 @@ const ProductInfo = ({ status, format, genre, title, artist }: Props) => {
   return (
     <section className="bg-white rounded-t-3xl px-5 pt-5 pb-4 -mt-6 relative z-10">
       <div className="flex items-center gap-2 text-[10px] font-semibold">
-        <span className="bg-orange-500 text-white px-2 py-0.5 rounded-full">
+        <span className="bg-info text-white px-2 py-0.5 rounded-full">
           {status}
         </span>
         <span className="bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">
