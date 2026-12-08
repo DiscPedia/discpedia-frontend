@@ -63,7 +63,7 @@ export default function ConcertTimelinePage() {
       {planned.length > 0 && <section className="concert-list-section"><h3>다가오는 공연</h3>{cards(planned)}</section>}
       {attended.length > 0 && <section className="concert-list-section"><h3>다녀온 공연</h3>{cards(attended)}</section>}
       {records.length > 0 && <p className="concert-list-note">내 관람 기록은 나만 볼 수 있어요.</p>}
-      {(error || hasNext) && <button type="button" className="concert-list-more" disabled={loading} onClick={() => loadPage(error ? request.page : request.page + 1)}>{loading && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}{error ? "다시 시도" : "기록 더 보기"}</button>}
+      {(error || hasNext) && <button type="button" className="concert-list-more" disabled={loading} aria-busy={loading} onClick={() => loadPage(error ? request.page : request.page + 1)}>{loading && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}{error ? "다시 시도" : "기록 더 보기"}</button>}
     </ConcertScaffold>
   );
 }

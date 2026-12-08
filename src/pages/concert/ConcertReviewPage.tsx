@@ -73,7 +73,7 @@ export default function ConcertReviewPage() {
 
   return (
     <ConcertScaffold title={record?.review ? "관람 후기 수정" : "관람 후기 작성"} backFallback={recordPath}
-      bottomAction={<button type="submit" form="concert-review-form" className="concert-primary" disabled={saving || !record || record.attendanceStatus !== "ATTENDED"}>{saving && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}후기 저장</button>}>
+      bottomAction={<button type="submit" form="concert-review-form" className="concert-primary" disabled={saving || !record || record.attendanceStatus !== "ATTENDED"} aria-busy={saving}>{saving && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}후기 저장</button>}>
       {record && <form id="concert-review-form" onSubmit={submit} className="concert-review-form">
         <div className="concert-review-summary concert-card"><strong>{record.concertName}</strong><span>{record.artist.name} · {concertDateLabel(record.concertDate)} · {record.venue}</span></div>
         {record.attendanceStatus === "ATTENDED" ? <>

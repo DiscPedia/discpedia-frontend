@@ -57,8 +57,13 @@ export const HeaderAction = ({
     onClick={onClick}
     disabled={disabled}
     aria-busy={loading || undefined}
-    className={`-mx-1 flex items-center gap-1.5 rounded-md px-1 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:text-gray-300 ${
-      tone === "primary" ? "text-brand" : "text-gray-600"
+    className={`-mx-1 flex items-center gap-1.5 rounded-md px-1 py-2 text-sm font-semibold ${
+      // 처리 중에는 흐리게 하지 않고 읽히는 회색으로 둔다 (스피너와 같은 톤).
+      loading
+        ? "cursor-progress text-gray-500"
+        : `disabled:cursor-not-allowed disabled:text-gray-300 ${
+            tone === "primary" ? "text-brand" : "text-gray-600"
+          }`
     }`}
   >
     {loading && <Spinner className="h-3.5 w-3.5" />}

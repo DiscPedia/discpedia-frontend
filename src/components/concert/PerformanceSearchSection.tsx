@@ -206,6 +206,7 @@ export function PerformanceSearchSection() {
               type="button"
               className="performance-search-more"
               disabled={loading}
+              aria-busy={loading}
               onClick={() => loadPage((request.page ?? 0) + 1)}
             >
               {loading && (

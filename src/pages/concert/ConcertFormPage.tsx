@@ -129,7 +129,7 @@ function ConcertForm({ recordId, kopisId }: { recordId: number | null; kopisId: 
 
   return (
     <ConcertScaffold title={recordId ? "관람 기록 수정" : "관람 기록 등록"} backFallback={recordId ? `/concert-records/${recordId}` : "/concert-records"}
-      bottomAction={<button className="concert-primary" type="submit" form="concert-record-form" disabled={saving || loading || Boolean(loadError)}>{saving && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}관람 기록 저장</button>}>
+      bottomAction={<button className="concert-primary" type="submit" form="concert-record-form" disabled={saving || loading || Boolean(loadError)} aria-busy={saving}>{saving && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}관람 기록 저장</button>}>
       {loading ? <ConcertLoading rows={2} /> : loadError ? (
         <section className="concert-performance-error concert-card">
           <p className="concert-error" role="alert">{loadError}</p>

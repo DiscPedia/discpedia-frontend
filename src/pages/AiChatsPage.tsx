@@ -172,7 +172,7 @@ const AiChatsPage = () => {
             onClick={() => void loadMore()}
             disabled={loadingMore}
             aria-busy={loadingMore || undefined}
-            className="flex cursor-pointer items-center justify-center gap-2 py-3 text-sm font-semibold text-[#5b6270] disabled:text-[#b6bac1]"
+            className="flex cursor-pointer items-center justify-center gap-2 py-3 text-sm font-semibold text-[#5b6270] disabled:cursor-progress"
           >
             {loadingMore && <Spinner />}더 보기
           </button>

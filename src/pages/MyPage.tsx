@@ -218,7 +218,7 @@ const MyPage = () => {
           type="button"
           onClick={handleDeleteAccount}
           disabled={deleting}
-          className="px-3 py-2 text-xs text-gray-400 underline underline-offset-2 disabled:opacity-50"
+          className="px-3 py-2 text-xs text-gray-400 underline underline-offset-2 disabled:cursor-progress"
         >
           {deleting && <Spinner className="h-3 w-3" />}
           회원 탈퇴
