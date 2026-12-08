@@ -110,7 +110,8 @@ const RecommandPage = () => {
         completeOnboarding: isOnboarding,
       });
 
-      if (isOnboarding) navigate("/home", { replace: true });
+      // 처음 가입한 사람은 첫 음반 등록 안내로 이어진다.
+      if (isOnboarding) navigate("/welcome", { replace: true });
       else goBack();
     } catch (error) {
       console.error("관심 아티스트 저장 실패", error);

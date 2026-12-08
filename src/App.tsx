@@ -18,6 +18,7 @@ import AccountDeletionPage from "./pages/AccountDeletionPage";
 import DetailPage from "./pages/DetailPage";
 import AddCollectionsPage from "./pages/AddCollectionsPage";
 import RecommandPage from "./pages/RecommandPage";
+import FirstAlbumPage from "./pages/FirstAlbumPage";
 import Login from "./components/common/Login";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import MyReviewPage from "./pages/MyReviewPage";
@@ -83,6 +84,7 @@ const router = createBrowserRouter([
             path: "/recommand",
             element: <RecommandPage />,
           },
+          { path: "/welcome", element: <FirstAlbumPage /> },
           {
             path: "/ai-chat",
             element: <AiChatPage />,

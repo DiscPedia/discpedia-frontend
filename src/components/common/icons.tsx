@@ -138,3 +138,30 @@ export const ClockIcon = (props: IconProps) => (
     <path d="M12 7v5l3 2" />
   </LineIcon>
 );
+export const DiscIcon = (props: IconProps) => (
+  <LineIcon {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="2.5" />
+  </LineIcon>
+);
+export const PencilIcon = (props: IconProps) => (
+  <LineIcon {...props}>
+    <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />
+  </LineIcon>
+);
+export const BellIcon = (props: IconProps) => (
+  <LineIcon {...props}>
+    <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6ZM10 19a2 2 0 0 0 4 0" />
+  </LineIcon>
+);
+export const ChatIcon = (props: IconProps) => (
+  <LineIcon {...props}>
+    <path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z" />
+  </LineIcon>
+);
+export const SearchIcon = (props: IconProps) => (
+  <LineIcon {...props}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-4-4" />
+  </LineIcon>
+);

@@ -13,6 +13,8 @@ import PortfolioHeader from "../components/portfolio/PortfolioHeader";
 import PortfolioSummaryCard from "../components/portfolio/PortfolioSummaryCard";
 import PortfolioValuationNotice from "../components/portfolio/PortfolioValuationNotice";
 import PortfolioValueChart from "../components/portfolio/PortfolioValueChart";
+import EmptyState from "../components/common/EmptyState";
+import { DiscIcon } from "../components/common/icons";
 
 const PORTFOLIO_MONTHS = 7;
 
@@ -95,27 +97,13 @@ const PortfolioPage = () => {
         )}
 
         {report && report.ownedCount === 0 && (
-          <section className="rounded-[22px] border border-[#e8e9ed] bg-white px-6 py-12 text-center shadow-sm shadow-black/[0.05]">
-            <div
-              className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fff3e8] text-2xl"
-              aria-hidden="true"
-            >
-              ♫
-            </div>
-            <h2 className="mt-4 text-lg font-extrabold text-[#1f2937]">
-              보유 중인 음반이 없어요
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-[#7b8493]">
-              컬렉션에 음반을 추가하면 가치와 장르 분포를 확인할 수 있어요.
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate("/collection")}
-              className="mt-6 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white"
-            >
-              내 컬렉션 보기
-            </button>
-          </section>
+          <EmptyState
+            icon={<DiscIcon />}
+            title="보유 중인 음반이 없어요"
+            description="컬렉션에 음반을 추가하면 가치와 장르 분포를 확인할 수 있어요."
+            actionLabel="음반 찾기"
+            onAction={() => navigate("/search")}
+          />
         )}
 
         {report && report.ownedCount > 0 && (

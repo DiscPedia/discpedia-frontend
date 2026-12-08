@@ -21,6 +21,8 @@ import {
   Skeleton,
   SkeletonGroup,
 } from "../components/common/Skeleton";
+import EmptyState from "../components/common/EmptyState";
+import { BellIcon } from "../components/common/icons";
 
 /** 알림 목록. 헤더 종 아이콘에서 들어온다. */
 const NotificationsPage = () => {
@@ -97,8 +99,6 @@ const NotificationsPage = () => {
     }
   };
 
-  const emptyMessage = errorMessage || "새 알림이 없어요.";
-
   return (
     <div className="flex min-h-dvh w-full flex-col bg-page">
       <PageHeader
@@ -142,14 +142,19 @@ const NotificationsPage = () => {
             <MediaRowSkeleton lines={3} />
             <MediaRowSkeleton lines={3} />
           </SkeletonGroup>
-        ) : items.length === 0 ? (
-          <p
-            className={`mt-3 rounded-2xl bg-white p-4 text-sm ${
-              errorMessage ? "text-red-600" : "text-gray-500"
-            }`}
-          >
-            {emptyMessage}
+        ) : items.length === 0 && errorMessage ? (
+          <p className="mt-3 rounded-2xl bg-white p-4 text-sm text-red-600">
+            {errorMessage}
           </p>
+        ) : items.length === 0 ? (
+          <EmptyState
+            className="mt-3"
+            icon={<BellIcon />}
+            title={filter ? "이 종류의 알림이 없어요" : "새 알림이 없어요"}
+            description="관심 아티스트의 신보·예약판매 소식이 생기면 여기에 알려 드려요."
+            actionLabel="관심 아티스트 관리"
+            onAction={() => navigate("/recommand")}
+          />
         ) : (
           sections.map(([title, sectionItems]) => (
             <section key={title}>
