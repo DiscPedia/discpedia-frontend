@@ -10,6 +10,8 @@ import { useGoBack } from "../hooks/useGoBack";
 import PageHeader, { HeaderAction } from "../components/common/PageHeader";
 import { Skeleton, SkeletonGroup } from "../components/common/Skeleton";
 import Spinner from "../components/common/Spinner";
+import EmptyState from "../components/common/EmptyState";
+import { ChatIcon } from "../components/common/icons";
 
 type ConversationRow = AiConversation & {
   /** 대화방의 마지막 질문. 못 읽었으면 null */
@@ -107,8 +109,6 @@ const AiChatsPage = () => {
   const openConversation = (conversationId: string) =>
     navigate("/ai-chat", { state: { conversationId } });
 
-  const emptyMessage = errorMessage || "아직 AI와 나눈 대화가 없어요.";
-
   return (
     <main className="flex min-h-dvh w-full flex-col bg-page text-[#151923]">
       <PageHeader
@@ -137,14 +137,18 @@ const AiChatsPage = () => {
               </div>
             ))}
           </SkeletonGroup>
-        ) : rows.length === 0 ? (
-          <p
-            className={`rounded-2xl bg-white p-4 text-sm ${
-              errorMessage ? "text-red-600" : "text-[#9ba1aa]"
-            }`}
-          >
-            {emptyMessage}
+        ) : rows.length === 0 && errorMessage ? (
+          <p className="rounded-2xl bg-white p-4 text-sm text-red-600">
+            {errorMessage}
           </p>
+        ) : rows.length === 0 ? (
+          <EmptyState
+            icon={<ChatIcon />}
+            title="아직 AI와 나눈 대화가 없어요"
+            description="듣고 싶은 분위기나 예산을 말하면 음반을 추천해 드려요."
+            actionLabel="새 대화 시작"
+            onAction={() => navigate("/ai-chat", { state: { newChat: true } })}
+          />
         ) : (
           rows.map((row) => (
             <button

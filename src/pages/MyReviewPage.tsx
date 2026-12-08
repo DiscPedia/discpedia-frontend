@@ -11,6 +11,8 @@ import { StarRow } from "../components/common/StarRow";
 import { getHighQualityCoverUrl } from "../util/imageUtil";
 import PageHeader from "../components/common/PageHeader";
 import { Skeleton, SkeletonGroup } from "../components/common/Skeleton";
+import EmptyState from "../components/common/EmptyState";
+import { PencilIcon } from "../components/common/icons";
 
 const MyReviewPage = () => {
   const [items, setItems] = useState<MyReviewItem[]>([]);
@@ -101,9 +103,13 @@ const MyReviewPage = () => {
           </div>
         )}
         {!loading && !errorMessage && items.length === 0 && (
-          <div className="rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-500 shadow-sm shadow-gray-200/50">
-            작성한 리뷰가 없습니다.
-          </div>
+          <EmptyState
+            icon={<PencilIcon />}
+            title="아직 쓴 리뷰가 없어요"
+            description="들은 음반에 별점과 리뷰를 남겨 보세요."
+            actionLabel="음반 찾기"
+            onAction={() => navigate("/search")}
+          />
         )}
         {!loading &&
           !errorMessage &&
