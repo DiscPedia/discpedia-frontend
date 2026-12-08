@@ -109,7 +109,9 @@ const ReportForm = ({ submitting, onClose, onSubmit }: Omit<Props, "open">) => {
             disabled={!reason || submitting}
             onClick={() => reason && onSubmit(reason, detail)}
             aria-busy={submitting || undefined}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-gray-900 text-sm font-semibold text-white disabled:bg-gray-300"
+            className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-gray-900 text-sm font-semibold text-white ${
+              submitting ? "cursor-progress" : "disabled:bg-gray-300"
+            }`}
           >
             {submitting && <Spinner />}
             신고하기

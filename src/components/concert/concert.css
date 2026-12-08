@@ -13,6 +13,8 @@
 .concert-hint { color: #667085; font-size: 12px; }
 .concert-primary { min-height: 48px; border-radius: 10px; background: #111827; color: white; font-size: 15px; font-weight: 700; text-align: center; }
 .concert-primary:disabled { opacity: .5; cursor: not-allowed; }
+/* 저장 중에는 원래 색을 유지한다 (스피너가 보이게). 누를 수 없는 것은 같다. */
+.concert-primary[aria-busy="true"]:disabled, .concert-list-more[aria-busy="true"]:disabled, .performance-search-more[aria-busy="true"]:disabled { opacity: 1; cursor: progress; }
 .concert-error { color: #b42318; font-size: 13px; }
 .concert-delete-button { display: block; min-height: 44px; margin: 16px auto 0; padding: 8px 16px; color: #111827; font-size: 13px; font-weight: 600; cursor: pointer; }
 .concert-delete-button:disabled, .concert-list-more:disabled { opacity: .5; cursor: not-allowed; }

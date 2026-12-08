@@ -68,7 +68,7 @@ export default function ConcertDetailPage() {
   return (
     <ConcertScaffold title="관람 기록"
       action={record ? { label: "수정", onClick: () => navigate(`/concert-records/${recordId}/edit`) } : undefined}
-      bottomAction={record?.attendanceStatus === "PLANNED" ? <button type="button" className="concert-primary" onClick={markAttended} disabled={saving}>{saving && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}관람 완료로 변경</button> : undefined}
+      bottomAction={record?.attendanceStatus === "PLANNED" ? <button type="button" className="concert-primary" onClick={markAttended} disabled={saving} aria-busy={saving}>{saving && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}관람 완료로 변경</button> : undefined}
       footer={record?.attendanceStatus === "ATTENDED" ? "private" : "none"}>
       {loading && <ConcertLoading rows={2} />}
       {error && <p className="concert-error" role="alert">{error}</p>}

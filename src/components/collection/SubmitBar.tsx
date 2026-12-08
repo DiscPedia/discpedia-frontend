@@ -20,7 +20,12 @@ const SubmitBar = ({
         onClick={onSubmit}
         disabled={disabled}
         aria-busy={loading || undefined}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-black text-sm font-semibold text-white shadow-lg disabled:bg-gray-300 disabled:shadow-none"
+        className={`flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-black text-sm font-semibold text-white shadow-lg ${
+          // 처리 중에는 원래 색을 유지한다. 회색 위에서는 흰 스피너가 잘 안 보인다.
+          loading
+            ? "cursor-progress"
+            : "disabled:bg-gray-300 disabled:shadow-none"
+        }`}
       >
         {loading && <Spinner />}
         {label}

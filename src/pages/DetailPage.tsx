@@ -412,7 +412,7 @@ const DetailPage = () => {
               onClick={() => setReloadCount((count) => count + 1)}
               disabled={loading}
               aria-busy={loading || undefined}
-              className="mt-5 flex h-10 items-center justify-center gap-2 rounded-2xl bg-black px-5 text-sm font-semibold text-white disabled:opacity-50"
+              className="mt-5 flex h-10 items-center justify-center gap-2 rounded-2xl bg-black px-5 text-sm font-semibold text-white disabled:cursor-progress"
             >
               {loading && <Spinner />}
               다시 시도

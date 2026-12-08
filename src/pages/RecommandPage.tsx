@@ -238,10 +238,13 @@ const RecommandPage = () => {
             onClick={handleComplete}
             disabled={selectedIds.length === 0 || isSaving}
             aria-busy={isSaving || undefined}
-            className={`flex h-12 w-full items-center justify-center gap-2 rounded-[12px] text-[15px] font-semibold ${
-              selectedIds.length === 0 || isSaving
-                ? "cursor-not-allowed bg-[#CFCFD4] text-white"
-                : "bg-[#050505] text-white"
+            className={`flex h-12 w-full items-center justify-center gap-2 rounded-[12px] text-[15px] font-semibold text-white ${
+              // 저장 중에는 원래 색을 유지한다. 회색 위에서는 흰 스피너가 잘 안 보인다.
+              selectedIds.length === 0
+                ? "cursor-not-allowed bg-[#CFCFD4]"
+                : isSaving
+                  ? "cursor-progress bg-[#050505]"
+                  : "bg-[#050505]"
             }`}
           >
             {isSaving && <Spinner />}

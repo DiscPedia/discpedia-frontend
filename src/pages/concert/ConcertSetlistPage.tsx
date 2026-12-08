@@ -71,7 +71,7 @@ export default function ConcertSetlistPage() {
 
   return (
     <ConcertScaffold title="셋리스트 기록" backFallback={recordPath}
-      bottomAction={<button type="submit" form="concert-setlist-form" className="concert-primary" disabled={saving || !record || record.attendanceStatus !== "ATTENDED"}>{saving && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}셋리스트 저장</button>}>
+      bottomAction={<button type="submit" form="concert-setlist-form" className="concert-primary" disabled={saving || !record || record.attendanceStatus !== "ATTENDED"} aria-busy={saving}>{saving && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}셋리스트 저장</button>}>
       {record && <form id="concert-setlist-form" onSubmit={submit} className="concert-setlist-form">
         <div className="concert-setlist-summary concert-card"><strong>{record.concertName}</strong><span>{record.artist.name} · {concertDateLabel(record.concertDate)} · {record.venue}</span></div>
         {record.attendanceStatus === "ATTENDED" ? <>
