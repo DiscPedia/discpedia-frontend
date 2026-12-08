@@ -34,6 +34,7 @@ import {
 } from "../apis/mypage/myreview";
 import { ApiError } from "../apis/auth/ApiService";
 import { useGoBack } from "../hooks/useGoBack";
+import Spinner from "../components/common/Spinner";
 
 const formatDate = (value: string) => value.replaceAll("-", ".");
 
@@ -410,9 +411,11 @@ const DetailPage = () => {
               type="button"
               onClick={() => setReloadCount((count) => count + 1)}
               disabled={loading}
-              className="mt-5 h-10 rounded-2xl bg-black px-5 text-sm font-semibold text-white disabled:opacity-50"
+              aria-busy={loading || undefined}
+              className="mt-5 flex h-10 items-center justify-center gap-2 rounded-2xl bg-black px-5 text-sm font-semibold text-white disabled:opacity-50"
             >
-              {loading ? "불러오는 중…" : "다시 시도"}
+              {loading && <Spinner />}
+              다시 시도
             </button>
           )}
         </div>

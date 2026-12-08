@@ -9,6 +9,7 @@ import {
 import SettingToggleRow from "../components/notification/SettingToggleRow";
 import { useGoBack } from "../hooks/useGoBack";
 import PageHeader from "../components/common/PageHeader";
+import { Skeleton, SkeletonGroup } from "../components/common/Skeleton";
 
 /** key가 null이면 백엔드에 아직 없는 설정이다. 화면 구성은 지키되 '준비 중'으로 꺼 둔다. */
 type Row = {
@@ -109,10 +110,32 @@ const NotificationSettingsPage = () => {
     <div className="flex min-h-dvh w-full flex-col bg-page">
       <PageHeader title="알림 설정" onBack={goBack} />
 
-      {!settings ? (
-        <p className="px-4 pt-3 text-sm text-gray-500">
-          {loadFailed ? "알림 설정을 불러오지 못했습니다." : "불러오는 중..."}
+      {!settings && loadFailed ? (
+        <p className="px-4 pt-3 text-sm text-red-600">
+          알림 설정을 불러오지 못했습니다.
         </p>
+      ) : !settings ? (
+        <SkeletonGroup className="flex flex-col gap-2 px-4 pb-10 pt-2">
+          {[1, 2, 2].map((rows, group) => (
+            <div key={group} className="contents">
+              {group > 0 && <Skeleton className="mb-1 mt-4 h-4 w-16" />}
+              <div className="divide-y divide-gray-100 overflow-hidden rounded-2xl bg-white">
+                {Array.from({ length: rows }, (_, row) => (
+                  <div
+                    key={row}
+                    className="flex items-center justify-between gap-4 px-4 py-4"
+                  >
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-3 w-48" />
+                    </div>
+                    <Skeleton className="h-7 w-12 rounded-full" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </SkeletonGroup>
       ) : (
         <div className="flex flex-col gap-2 px-4 pb-10 pt-2">
           <div className="overflow-hidden rounded-2xl bg-white">

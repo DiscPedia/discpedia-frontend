@@ -5,6 +5,7 @@ import {
 } from "../notification/notificationMeta";
 import { getHighQualityCoverUrl } from "../../util/imageUtil";
 import { ClockIcon, MusicNoteIcon } from "../common/icons";
+import { MediaRowSkeleton, SkeletonGroup } from "../common/Skeleton";
 
 type ItemProps = {
   item: NotificationItem;
@@ -48,18 +49,21 @@ export const ArtistNewsSection = ({
   failed,
   onClick,
 }: SectionProps) => {
-  const emptyMessage = loading
-    ? "소식을 불러오는 중..."
-    : failed
-      ? "관심 아티스트 소식을 불러오지 못했습니다."
-      : "아직 소식이 없어요. 관심 아티스트의 신보·예약판매 소식이 생기면 알려드릴게요.";
+  const emptyMessage = failed
+    ? "관심 아티스트 소식을 불러오지 못했습니다."
+    : "아직 소식이 없어요. 관심 아티스트의 신보·예약판매 소식이 생기면 알려드릴게요.";
 
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold text-gray-900">
         관심 아티스트 소식
       </h2>
-      {items.length === 0 ? (
+      {loading && items.length === 0 ? (
+        <SkeletonGroup className="flex flex-col gap-3">
+          <MediaRowSkeleton lines={3} />
+          <MediaRowSkeleton lines={3} />
+        </SkeletonGroup>
+      ) : items.length === 0 ? (
         <p
           className={`rounded-2xl bg-white p-4 text-sm ${failed ? "text-red-600" : "text-gray-500"}`}
         >

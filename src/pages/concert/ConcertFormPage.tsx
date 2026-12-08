@@ -8,6 +8,8 @@ import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
 import { useGoBack } from "../../hooks/useGoBack";
 import { PerformanceInfo } from "../../components/concert/PerformanceInfo";
 import "./form.css";
+import ConcertLoading from "../../components/concert/ConcertLoading";
+import Spinner from "../../components/common/Spinner";
 
 export default function ConcertFormPage() {
   const { id } = useParams();
@@ -127,8 +129,8 @@ function ConcertForm({ recordId, kopisId }: { recordId: number | null; kopisId: 
 
   return (
     <ConcertScaffold title={recordId ? "관람 기록 수정" : "관람 기록 등록"} backFallback={recordId ? `/concert-records/${recordId}` : "/concert-records"}
-      bottomAction={<button className="concert-primary" type="submit" form="concert-record-form" disabled={saving || loading || Boolean(loadError)}>{saving ? "저장 중..." : "관람 기록 저장"}</button>}>
-      {loading ? <p className="concert-hint">{kopisId ? "공연 정보를 불러오는 중..." : "기록을 불러오는 중..."}</p> : loadError ? (
+      bottomAction={<button className="concert-primary" type="submit" form="concert-record-form" disabled={saving || loading || Boolean(loadError)}>{saving && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}관람 기록 저장</button>}>
+      {loading ? <ConcertLoading rows={2} /> : loadError ? (
         <section className="concert-performance-error concert-card">
           <p className="concert-error" role="alert">{loadError}</p>
           <button type="button" onClick={() => { setLoadError(""); setLoading(true); setRetry((value) => value + 1); }}>다시 시도</button>

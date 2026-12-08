@@ -6,6 +6,8 @@ import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
 import { useGoBack } from "../../hooks/useGoBack";
 import { concertDateLabel } from "../../components/concert/concertDate";
 import "./setlist.css";
+import ConcertLoading from "../../components/concert/ConcertLoading";
+import Spinner from "../../components/common/Spinner";
 
 export default function ConcertSetlistPage() {
   const { id } = useParams();
@@ -69,7 +71,7 @@ export default function ConcertSetlistPage() {
 
   return (
     <ConcertScaffold title="셋리스트 기록" backFallback={recordPath}
-      bottomAction={<button type="submit" form="concert-setlist-form" className="concert-primary" disabled={saving || !record || record.attendanceStatus !== "ATTENDED"}>{saving ? "저장 중..." : "셋리스트 저장"}</button>}>
+      bottomAction={<button type="submit" form="concert-setlist-form" className="concert-primary" disabled={saving || !record || record.attendanceStatus !== "ATTENDED"}>{saving && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}셋리스트 저장</button>}>
       {record && <form id="concert-setlist-form" onSubmit={submit} className="concert-setlist-form">
         <div className="concert-setlist-summary concert-card"><strong>{record.concertName}</strong><span>{record.artist.name} · {concertDateLabel(record.concertDate)} · {record.venue}</span></div>
         {record.attendanceStatus === "ATTENDED" ? <>
@@ -91,7 +93,7 @@ export default function ConcertSetlistPage() {
         </> : <p className="concert-error">관람 완료한 공연에 셋리스트를 작성할 수 있어요.</p>}
         {error && <p className="concert-error" role="alert">{error}</p>}
       </form>}
-      {!record && !error && <p className="concert-hint">공연 정보를 불러오는 중...</p>}
+      {!record && !error && <ConcertLoading rows={1} />}
       {!record && error && <p className="concert-error" role="alert">{error}</p>}
     </ConcertScaffold>
   );

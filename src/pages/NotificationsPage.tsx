@@ -16,6 +16,11 @@ import {
 } from "../components/notification/notificationMeta";
 import { useGoBack } from "../hooks/useGoBack";
 import PageHeader, { HeaderAction } from "../components/common/PageHeader";
+import {
+  MediaRowSkeleton,
+  Skeleton,
+  SkeletonGroup,
+} from "../components/common/Skeleton";
 
 /** 알림 목록. 헤더 종 아이콘에서 들어온다. */
 const NotificationsPage = () => {
@@ -131,9 +136,12 @@ const NotificationsPage = () => {
 
       <div className="scrollbar-hide flex-1 overflow-y-auto px-4 pb-8 pt-2">
         {loading ? (
-          <p className="mt-3 rounded-2xl bg-white p-4 text-sm text-gray-500">
-            알림을 불러오는 중...
-          </p>
+          <SkeletonGroup className="mt-3 flex flex-col gap-3">
+            <Skeleton className="mb-1 h-4 w-10" />
+            <MediaRowSkeleton lines={3} />
+            <MediaRowSkeleton lines={3} />
+            <MediaRowSkeleton lines={3} />
+          </SkeletonGroup>
         ) : items.length === 0 ? (
           <p
             className={`mt-3 rounded-2xl bg-white p-4 text-sm ${

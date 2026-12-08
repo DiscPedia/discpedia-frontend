@@ -6,6 +6,7 @@ import {
   type CollectionItem,
 } from "../apis/collection/collection";
 import { getHighQualityCoverUrl } from "../util/imageUtil";
+import { Skeleton, SkeletonGroup } from "../components/common/Skeleton";
 
 type FilterTab = "ALL" | "LP" | "CD" | "WISHLIST";
 
@@ -17,6 +18,8 @@ const CollectionPage = () => {
     searchParams.get("tab") === "WISHLIST" ? "WISHLIST" : "ALL";
   const [summaryValue, setSummaryValue] = useState(0);
   const [counts, setCounts] = useState({ lp: 0, cd: 0, wishlist: 0 });
+  // 요약을 받기 전에는 0을 보여 주지 않고 자리 표시를 그린다.
+  const [summaryLoaded, setSummaryLoaded] = useState(false);
   const [activeTab, setActiveTab] = useState<FilterTab>(initialTab);
   const [items, setItems] = useState<CollectionItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,10 +40,12 @@ const CollectionPage = () => {
             cd: summary.counts.cd,
             wishlist: summary.counts.wishlist,
           });
+          setSummaryLoaded(true);
         }
       } catch {
         if (!cancelled) {
           setErrorMessage("컬렉션 요약 정보를 불러오지 못했습니다.");
+          setSummaryLoaded(true);
         }
       }
     };
@@ -107,9 +112,15 @@ const CollectionPage = () => {
     <div className="relative w-full flex-1 overflow-y-auto scrollbar-hide bg-page px-4 pb-24 pt-3">
       <section className="rounded-2xl bg-[#EBEDF0] p-4">
         <p className="text-sm font-semibold text-gray-700">내 컬렉션 총 가치</p>
-        <p className="mt-1 text-4xl font-black tracking-tight text-gray-900">
-          {formatWon(summaryValue)}
-        </p>
+        {summaryLoaded ? (
+          <p className="mt-1 text-4xl font-black tracking-tight text-gray-900">
+            {formatWon(summaryValue)}
+          </p>
+        ) : (
+          <SkeletonGroup className="mt-1 flex h-10 items-center">
+            <Skeleton className="h-8 w-44 bg-black/10" />
+          </SkeletonGroup>
+        )}
       </section>
       <div className="mt-3 grid grid-cols-3 gap-2">
         {topCountCards.map((card) => (
@@ -117,7 +128,13 @@ const CollectionPage = () => {
             key={card.key}
             className={`rounded-2xl border border-gray-200 py-3 text-center ${card.bg}`}
           >
-            <p className="text-3xl font-bold text-gray-900">{card.value}</p>
+            {summaryLoaded ? (
+              <p className="text-3xl font-bold text-gray-900">{card.value}</p>
+            ) : (
+              <div className="flex h-9 items-center justify-center">
+                <Skeleton className="h-7 w-8 bg-black/10" />
+              </div>
+            )}
             <p className="mt-1 text-[11px] text-gray-600">{card.label}</p>
           </div>
         ))}
@@ -146,9 +163,20 @@ const CollectionPage = () => {
       </div>
       <section className="mt-3 grid grid-cols-2 gap-3">
         {loading && (
-          <div className="col-span-2 rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-500">
-            컬렉션을 불러오는 중...
-          </div>
+          <SkeletonGroup className="col-span-2 grid grid-cols-2 gap-3">
+            {[0, 1, 2, 3].map((key) => (
+              <div
+                key={key}
+                className="rounded-2xl border border-gray-200 bg-white p-3"
+              >
+                <Skeleton className="aspect-square w-full rounded-xl" />
+                <Skeleton className="mt-3 h-4 w-4/5" />
+                <Skeleton className="mt-2 h-3 w-1/2" />
+                <Skeleton className="mt-2 h-3 w-1/3" />
+                <Skeleton className="mt-3 h-3.5 w-2/3" />
+              </div>
+            ))}
+          </SkeletonGroup>
         )}
         {!loading && errorMessage && (
           <div className="col-span-2 rounded-2xl border border-red-200 bg-white p-4 text-sm text-red-600">

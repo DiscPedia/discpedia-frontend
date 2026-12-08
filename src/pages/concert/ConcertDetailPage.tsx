@@ -6,6 +6,8 @@ import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
 import { useGoBack } from "../../hooks/useGoBack";
 import { concertDateLabel } from "../../components/concert/concertDate";
 import "./detail.css";
+import ConcertLoading from "../../components/concert/ConcertLoading";
+import Spinner from "../../components/common/Spinner";
 
 function concertTimeLabel(value: string | null): string {
   if (!value) return "";
@@ -66,9 +68,9 @@ export default function ConcertDetailPage() {
   return (
     <ConcertScaffold title="관람 기록"
       action={record ? { label: "수정", onClick: () => navigate(`/concert-records/${recordId}/edit`) } : undefined}
-      bottomAction={record?.attendanceStatus === "PLANNED" ? <button type="button" className="concert-primary" onClick={markAttended} disabled={saving}>{saving ? "변경 중..." : "관람 완료로 변경"}</button> : undefined}
+      bottomAction={record?.attendanceStatus === "PLANNED" ? <button type="button" className="concert-primary" onClick={markAttended} disabled={saving}>{saving && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}관람 완료로 변경</button> : undefined}
       footer={record?.attendanceStatus === "ATTENDED" ? "private" : "none"}>
-      {loading && <p className="concert-hint">기록을 불러오는 중...</p>}
+      {loading && <ConcertLoading rows={2} />}
       {error && <p className="concert-error" role="alert">{error}</p>}
       {!record && !loading && validId && error && <button type="button" className="concert-list-more" onClick={() => { setError(""); setLoading(true); setRetry((value) => value + 1); }}>다시 시도</button>}
       {record?.attendanceStatus === "PLANNED" && <>

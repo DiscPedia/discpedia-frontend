@@ -17,6 +17,7 @@ import AiChatMessages, {
 } from "../components/ai/AiChatMessages";
 import { createUuid } from "../util/uuid";
 import { useGoBack } from "../hooks/useGoBack";
+import { Skeleton, SkeletonGroup } from "../components/common/Skeleton";
 
 const welcomeMessage: AiChatMessage = {
   id: "welcome",
@@ -193,9 +194,15 @@ const AiChatPage = () => {
         onOpenList={() => navigate("/ai-chats")}
       />
       {isLoadingHistory ? (
-        <p className="flex-1 px-4 py-5 text-center text-sm text-[#9ba1aa]">
-          이전 대화를 불러오고 있어요…
-        </p>
+        <SkeletonGroup
+          label="이전 대화를 불러오는 중"
+          className="flex flex-1 flex-col gap-4 px-4 py-5"
+        >
+          <Skeleton className="h-16 w-3/4 self-end rounded-2xl" />
+          <Skeleton className="h-28 w-5/6 rounded-2xl" />
+          <Skeleton className="h-12 w-2/3 self-end rounded-2xl" />
+          <Skeleton className="h-20 w-5/6 rounded-2xl" />
+        </SkeletonGroup>
       ) : (
         <AiChatMessages
           messages={messages}

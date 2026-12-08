@@ -10,6 +10,7 @@ import { deleteReview } from "../apis/review";
 import { StarRow } from "../components/common/StarRow";
 import { getHighQualityCoverUrl } from "../util/imageUtil";
 import PageHeader from "../components/common/PageHeader";
+import { Skeleton, SkeletonGroup } from "../components/common/Skeleton";
 
 const MyReviewPage = () => {
   const [items, setItems] = useState<MyReviewItem[]>([]);
@@ -76,9 +77,23 @@ const MyReviewPage = () => {
       <PageHeader title="내 리뷰 모아보기" onBack={goBack} />
       <div className="flex-1 overflow-y-auto scrollbar-hide px-4 pb-8 pt-3">
         {loading && (
-          <div className="rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-500 shadow-sm shadow-gray-200/50">
-            리뷰를 불러오는 중...
-          </div>
+          <SkeletonGroup className="flex flex-col gap-3">
+            {[0, 1, 2].map((key) => (
+              <div
+                key={key}
+                className="rounded-[18px] border border-gray-200 bg-white p-4"
+              >
+                <div className="flex gap-3">
+                  <Skeleton className="h-[72px] w-[72px] shrink-0 rounded-xl" />
+                  <div className="flex-1 space-y-2 pt-1">
+                    <Skeleton className="h-4 w-3/5" />
+                    <Skeleton className="h-3.5 w-2/5" />
+                  </div>
+                </div>
+                <Skeleton className="mt-3 h-20 w-full rounded-xl" />
+              </div>
+            ))}
+          </SkeletonGroup>
         )}
         {!loading && errorMessage && (
           <div className="rounded-2xl border border-red-200 bg-white p-4 text-sm text-red-600 shadow-sm shadow-gray-200/50">
