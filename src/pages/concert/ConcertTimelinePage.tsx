@@ -6,6 +6,8 @@ import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
 import { concertDateLabel } from "../../components/concert/concertDate";
 import { PerformanceSearchSection } from "../../components/concert/PerformanceSearchSection";
 import "./timeline.css";
+import ConcertLoading from "../../components/concert/ConcertLoading";
+import Spinner from "../../components/common/Spinner";
 
 export default function ConcertTimelinePage() {
   const navigate = useNavigate();
@@ -55,13 +57,13 @@ export default function ConcertTimelinePage() {
     <ConcertScaffold title="관람 기록" footer="navigation" backFallback="/myPage" action={{ label: "+ 등록", onClick: () => navigate("/concert-records/new") }}>
       <PerformanceSearchSection />
       <div className="concert-list-heading"><h2>나의 콘서트</h2><span>{totalItems}개의 기록</span></div>
-      {loading && request.page === 0 ? <p className="concert-hint">기록을 불러오는 중...</p> : null}
+      {loading && request.page === 0 ? <ConcertLoading /> : null}
       {error ? <p className="concert-error" role="alert">{error}</p> : null}
       {!loading && !error && records.length === 0 ? <p className="concert-card concert-empty">첫 콘서트 관람 기록을 등록해 보세요.</p> : null}
       {planned.length > 0 && <section className="concert-list-section"><h3>다가오는 공연</h3>{cards(planned)}</section>}
       {attended.length > 0 && <section className="concert-list-section"><h3>다녀온 공연</h3>{cards(attended)}</section>}
       {records.length > 0 && <p className="concert-list-note">내 관람 기록은 나만 볼 수 있어요.</p>}
-      {(error || hasNext) && <button type="button" className="concert-list-more" disabled={loading} onClick={() => loadPage(error ? request.page : request.page + 1)}>{loading ? "불러오는 중..." : error ? "다시 시도" : "기록 더 보기"}</button>}
+      {(error || hasNext) && <button type="button" className="concert-list-more" disabled={loading} onClick={() => loadPage(error ? request.page : request.page + 1)}>{loading && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}{error ? "다시 시도" : "기록 더 보기"}</button>}
     </ConcertScaffold>
   );
 }

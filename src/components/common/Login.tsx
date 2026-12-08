@@ -5,6 +5,7 @@ import {
   type OAuthProvider,
 } from "../../apis/auth/auth";
 import { clearAccessToken, setAccessToken } from "../../apis/auth/token";
+import Spinner from "./Spinner";
 
 function getProviderFromPath(pathname: string): OAuthProvider | null {
   if (pathname.endsWith("/kakao")) return "kakao";
@@ -112,8 +113,9 @@ const Login = () => {
   }
 
   return (
-    <main className="flex h-dvh items-center justify-center text-sm text-[#707070]">
-      로그인 처리 중...
+    <main className="flex h-dvh flex-col items-center justify-center gap-3 text-sm text-[#707070]">
+      <Spinner className="h-6 w-6 text-brand" />
+      로그인하는 중이에요
     </main>
   );
 };

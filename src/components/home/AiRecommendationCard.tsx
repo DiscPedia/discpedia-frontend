@@ -5,6 +5,7 @@ import type { AiRecommendationCard as AiCard } from "../../apis/ai/recommendatio
 import { useWeeklyRecommendations } from "../../hooks/useWeeklyRecommendations";
 import { getHighQualityCoverUrl } from "../../util/imageUtil";
 import { ArrowRightIcon, CloseIcon } from "../common/icons";
+import { Skeleton, SkeletonGroup } from "../common/Skeleton";
 
 type AiRecommendationCardProps = {
   onOpen: (initialMessage?: string) => void;
@@ -96,7 +97,6 @@ const AiRecommendationCard = ({
   };
 
   const heading = (() => {
-    if (weekly.loading) return "내 취향을 불러오고 있어요";
     if (data?.status === "READY" && data.tasteSummary) return data.tasteSummary;
     if (data?.status === "NO_MATCH")
       return "이번 주에는 추천할 음반을 찾지 못했어요";
@@ -127,9 +127,16 @@ const AiRecommendationCard = ({
           </span>
         </div>
 
-        <h2 className="mt-5 text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-[#111827]">
-          {heading}
-        </h2>
+        {weekly.loading ? (
+          <SkeletonGroup className="mt-5 space-y-2">
+            <Skeleton className="h-7 w-11/12 bg-black/10" />
+            <Skeleton className="h-7 w-3/5 bg-black/10" />
+          </SkeletonGroup>
+        ) : (
+          <h2 className="mt-5 text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-[#111827]">
+            {heading}
+          </h2>
+        )}
         <p className="mt-3 text-sm leading-6 text-[#625f5b]">
           내 컬렉션과 리뷰를 바탕으로 취향에 맞는 음반을 찾아드려요.
         </p>

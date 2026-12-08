@@ -7,6 +7,8 @@ import {
   type PerformanceSearchParams,
 } from "../../apis/concert/performance";
 import "./performance-search.css";
+import ConcertLoading from "./ConcertLoading";
+import Spinner from "../common/Spinner";
 
 function periodLabel({ startDate, endDate }: Performance) {
   const dates = [startDate, endDate].filter(Boolean);
@@ -177,9 +179,7 @@ export function PerformanceSearchSection() {
           </ul>
         )}
         <div className="performance-search-status" role="status">
-          {loading && (
-            <p className="concert-hint">공연 정보를 불러오는 중...</p>
-          )}
+          {loading && items.length === 0 && <ConcertLoading rows={2} />}
           {!loading && !error && items.length === 0 && (
             <p className="concert-hint">
               조회된 공연이 없어요. 공연명이나 기간을 바꿔 검색해 보세요.
@@ -208,7 +208,10 @@ export function PerformanceSearchSection() {
               disabled={loading}
               onClick={() => loadPage((request.page ?? 0) + 1)}
             >
-              {loading ? "불러오는 중..." : "공연 더 보기"}
+              {loading && (
+                <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />
+              )}
+              공연 더 보기
             </button>
           )
         )}

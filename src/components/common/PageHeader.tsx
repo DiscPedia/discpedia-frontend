@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import BackButton from "./BackButton";
+import Spinner from "./Spinner";
 
 interface Props {
   title: string;
@@ -39,6 +40,8 @@ interface ActionProps {
   disabled?: boolean;
   /** primary: 이 화면의 주요 동작(등록, 새 대화). 기본은 보조 동작. */
   tone?: "primary" | "muted";
+  /** 처리 중. 글자는 그대로 두고 앞에 스피너를 붙인다. */
+  loading?: boolean;
 }
 
 /** 상단바 오른쪽의 글자 버튼 */
@@ -47,15 +50,18 @@ export const HeaderAction = ({
   onClick,
   disabled = false,
   tone = "muted",
+  loading = false,
 }: ActionProps) => (
   <button
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className={`-mx-1 rounded-md px-1 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:text-gray-300 ${
+    aria-busy={loading || undefined}
+    className={`-mx-1 flex items-center gap-1.5 rounded-md px-1 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:text-gray-300 ${
       tone === "primary" ? "text-brand" : "text-gray-600"
     }`}
   >
+    {loading && <Spinner className="h-3.5 w-3.5" />}
     {children}
   </button>
 );

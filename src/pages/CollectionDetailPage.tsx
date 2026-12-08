@@ -17,6 +17,7 @@ import {
   getCollectionAlbumAladinItemId,
   type CollectionItemDetail,
 } from "../apis/collection/collectionDetail";
+import { Skeleton, SkeletonGroup } from "../components/common/Skeleton";
 
 const formatWon = (value?: number) =>
   typeof value === "number" ? `₩${value.toLocaleString("ko-KR")}` : "-";
@@ -124,9 +125,24 @@ const CollectionDetailPage = () => {
       </header>
       <main className="min-h-0 flex-1 overflow-y-auto scrollbar-hide px-4 pt-3 pb-[calc(96px+env(safe-area-inset-bottom))]">
         {loading && (
-          <div className="rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-500">
-            불러오는 중...
-          </div>
+          <SkeletonGroup className="space-y-3">
+            <div className="rounded-2xl border border-gray-200 bg-white p-3">
+              <Skeleton className="aspect-square w-full rounded-xl" />
+              <Skeleton className="mt-3 h-3.5 w-24" />
+              <Skeleton className="mt-2 h-5 w-3/5" />
+            </div>
+            <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4">
+              {[0, 1, 2, 3].map((key) => (
+                <div key={key} className="flex items-center gap-3">
+                  <Skeleton className="h-9 w-9 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-3 w-16" />
+                    <Skeleton className="h-4 w-32" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </SkeletonGroup>
         )}
         {!loading && errorMessage && (
           <div className="rounded-2xl border border-red-200 bg-white p-4 text-sm text-red-600">

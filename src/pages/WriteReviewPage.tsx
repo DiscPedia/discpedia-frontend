@@ -7,6 +7,7 @@ import { StarRatingInput } from "../components/common/StarRatingInput";
 import { getHighQualityCoverUrl } from "../util/imageUtil";
 import { useGoBack } from "../hooks/useGoBack";
 import PageHeader, { HeaderAction } from "../components/common/PageHeader";
+import { Skeleton, SkeletonGroup } from "../components/common/Skeleton";
 
 const WriteReviewPage = () => {
   const location = useLocation();
@@ -91,8 +92,9 @@ const WriteReviewPage = () => {
             onClick={handleSubmit}
             disabled={!canSubmit}
             tone="primary"
+            loading={isSubmitting}
           >
-            {isSubmitting ? "등록 중" : "등록"}
+            등록
           </HeaderAction>
         }
       />
@@ -109,14 +111,22 @@ const WriteReviewPage = () => {
             <div className="w-14 h-14 rounded-lg bg-white/70" />
           )}
         </div>
-        <p className="mt-4 w-full truncate text-center text-base font-semibold text-gray-900">
-          {albumLoading
-            ? "음반 정보를 불러오는 중..."
-            : (album?.title ?? "음반 정보 없음")}
-        </p>
-        <p className="mt-1 w-full truncate text-center text-sm text-gray-500">
-          {album?.artistName ?? ""}
-        </p>
+        {albumLoading ? (
+          <SkeletonGroup className="mt-4 flex w-full flex-col items-center gap-2">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-4 w-32 rounded-full" />
+          </SkeletonGroup>
+        ) : (
+          <>
+            <p className="mt-4 w-full truncate text-center text-base font-semibold text-gray-900">
+              {album?.title ?? "음반 정보 없음"}
+            </p>
+            <p className="mt-1 w-full truncate text-center text-sm text-gray-500">
+              {album?.artistName ?? ""}
+            </p>
+          </>
+        )}
         {album && (
           <div className="mt-2 flex items-center gap-2 text-[10px] font-semibold">
             <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">

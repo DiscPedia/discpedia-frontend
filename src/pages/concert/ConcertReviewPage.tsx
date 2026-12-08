@@ -6,6 +6,8 @@ import { ConcertScaffold } from "../../components/concert/ConcertScaffold";
 import { useGoBack } from "../../hooks/useGoBack";
 import { concertDateLabel } from "../../components/concert/concertDate";
 import "./review.css";
+import ConcertLoading from "../../components/concert/ConcertLoading";
+import Spinner from "../../components/common/Spinner";
 
 export default function ConcertReviewPage() {
   const { id } = useParams();
@@ -71,7 +73,7 @@ export default function ConcertReviewPage() {
 
   return (
     <ConcertScaffold title={record?.review ? "관람 후기 수정" : "관람 후기 작성"} backFallback={recordPath}
-      bottomAction={<button type="submit" form="concert-review-form" className="concert-primary" disabled={saving || !record || record.attendanceStatus !== "ATTENDED"}>{saving ? "저장 중..." : "후기 저장"}</button>}>
+      bottomAction={<button type="submit" form="concert-review-form" className="concert-primary" disabled={saving || !record || record.attendanceStatus !== "ATTENDED"}>{saving && <Spinner className="mr-2 inline-block h-4 w-4 align-[-3px]" />}후기 저장</button>}>
       {record && <form id="concert-review-form" onSubmit={submit} className="concert-review-form">
         <div className="concert-review-summary concert-card"><strong>{record.concertName}</strong><span>{record.artist.name} · {concertDateLabel(record.concertDate)} · {record.venue}</span></div>
         {record.attendanceStatus === "ATTENDED" ? <>
@@ -85,7 +87,7 @@ export default function ConcertReviewPage() {
         </> : <p className="concert-error">관람 완료한 공연에 후기를 작성할 수 있어요.</p>}
         {error && <p className="concert-error" role="alert">{error}</p>}
       </form>}
-      {!record && !error && <p className="concert-hint">공연 정보를 불러오는 중...</p>}
+      {!record && !error && <ConcertLoading rows={1} />}
       {!record && error && <p className="concert-error" role="alert">{error}</p>}
     </ConcertScaffold>
   );

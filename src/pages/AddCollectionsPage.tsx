@@ -227,15 +227,8 @@ const AddCollectionsPage = () => {
         />
       </div>
       <SubmitBar
-        label={
-          isSubmitting
-            ? isEdit
-              ? "수정 중..."
-              : "등록 중..."
-            : isEdit
-              ? "수정 완료"
-              : "컬렉션에 등록하기"
-        }
+        label={isEdit ? "수정 완료" : "컬렉션에 등록하기"}
+        loading={isSubmitting}
         onSubmit={handleSubmit}
         disabled={isSubmitting}
       />

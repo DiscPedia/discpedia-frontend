@@ -8,6 +8,8 @@ import {
 } from "../apis/ai/chat";
 import { useGoBack } from "../hooks/useGoBack";
 import PageHeader, { HeaderAction } from "../components/common/PageHeader";
+import { Skeleton, SkeletonGroup } from "../components/common/Skeleton";
+import Spinner from "../components/common/Spinner";
 
 type ConversationRow = AiConversation & {
   /** 대화방의 마지막 질문. 못 읽었으면 null */
@@ -105,9 +107,7 @@ const AiChatsPage = () => {
   const openConversation = (conversationId: string) =>
     navigate("/ai-chat", { state: { conversationId } });
 
-  const emptyMessage = loading
-    ? "대화 목록을 불러오고 있어요…"
-    : errorMessage || "아직 AI와 나눈 대화가 없어요.";
+  const emptyMessage = errorMessage || "아직 AI와 나눈 대화가 없어요.";
 
   return (
     <main className="flex min-h-dvh w-full flex-col bg-page text-[#151923]">
@@ -125,7 +125,19 @@ const AiChatsPage = () => {
       />
 
       <div className="flex flex-1 flex-col gap-2.5 px-4 pb-10 pt-4">
-        {rows.length === 0 ? (
+        {loading && rows.length === 0 ? (
+          <SkeletonGroup className="flex flex-col gap-2.5">
+            {[0, 1, 2, 3].map((key) => (
+              <div
+                key={key}
+                className="space-y-2 rounded-2xl bg-white px-4 py-4"
+              >
+                <Skeleton className="h-4 w-4/5" />
+                <Skeleton className="h-3 w-24" />
+              </div>
+            ))}
+          </SkeletonGroup>
+        ) : rows.length === 0 ? (
           <p
             className={`rounded-2xl bg-white p-4 text-sm ${
               errorMessage ? "text-red-600" : "text-[#9ba1aa]"
@@ -155,9 +167,10 @@ const AiChatsPage = () => {
             type="button"
             onClick={() => void loadMore()}
             disabled={loadingMore}
-            className="cursor-pointer py-3 text-sm font-semibold text-[#5b6270] disabled:text-[#b6bac1]"
+            aria-busy={loadingMore || undefined}
+            className="flex cursor-pointer items-center justify-center gap-2 py-3 text-sm font-semibold text-[#5b6270] disabled:text-[#b6bac1]"
           >
-            {loadingMore ? "불러오는 중…" : "더 보기"}
+            {loadingMore && <Spinner />}더 보기
           </button>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import type { ReviewReportReason } from "../../apis/review";
+import Spinner from "../common/Spinner";
 
 const REASONS: { value: ReviewReportReason; label: string }[] = [
   { value: "SPAM", label: "스팸·광고" },
@@ -107,9 +108,11 @@ const ReportForm = ({ submitting, onClose, onSubmit }: Omit<Props, "open">) => {
             type="button"
             disabled={!reason || submitting}
             onClick={() => reason && onSubmit(reason, detail)}
-            className="h-11 flex-1 rounded-xl bg-gray-900 text-sm font-semibold text-white disabled:bg-gray-300"
+            aria-busy={submitting || undefined}
+            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-gray-900 text-sm font-semibold text-white disabled:bg-gray-300"
           >
-            {submitting ? "신고 중..." : "신고하기"}
+            {submitting && <Spinner />}
+            신고하기
           </button>
         </div>
       </div>

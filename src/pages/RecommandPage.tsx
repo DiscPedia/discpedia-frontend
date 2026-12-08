@@ -11,6 +11,8 @@ import {
 } from "../apis/recommand/artist";
 import PageHeader from "../components/common/PageHeader";
 import { CheckIcon } from "../components/common/icons";
+import { Skeleton, SkeletonGroup } from "../components/common/Skeleton";
+import Spinner from "../components/common/Spinner";
 
 const RecommandPage = () => {
   const navigate = useNavigate();
@@ -129,9 +131,18 @@ const RecommandPage = () => {
     return (
       <main className="flex h-dvh w-full flex-col bg-page">
         {header}
-        <div className="flex flex-1 items-center justify-center">
-          <p className="text-sm text-[#8B8B93]">아티스트 불러오는 중...</p>
-        </div>
+        <SkeletonGroup className="flex-1 px-5 py-6">
+          <Skeleton className="h-4 w-56" />
+          <Skeleton className="mt-4 h-11 w-full rounded-[12px]" />
+          <div className="mt-6 grid grid-cols-3 gap-y-6">
+            {Array.from({ length: 12 }, (_, key) => (
+              <div key={key} className="flex flex-col items-center gap-2">
+                <Skeleton className="h-16 w-16 rounded-full" />
+                <Skeleton className="h-3 w-14" />
+              </div>
+            ))}
+          </div>
+        </SkeletonGroup>
       </main>
     );
   }
@@ -166,7 +177,10 @@ const RecommandPage = () => {
           </div>
 
           {isSearching && (
-            <p className="mt-2 text-xs text-[#8B8B93]">검색 중...</p>
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-[#8B8B93]">
+              <Spinner className="h-3 w-3" />
+              검색 중
+            </p>
           )}
         </section>
 
@@ -222,13 +236,15 @@ const RecommandPage = () => {
             type="button"
             onClick={handleComplete}
             disabled={selectedIds.length === 0 || isSaving}
-            className={`h-12 w-full rounded-[12px] text-[15px] font-semibold ${
+            aria-busy={isSaving || undefined}
+            className={`flex h-12 w-full items-center justify-center gap-2 rounded-[12px] text-[15px] font-semibold ${
               selectedIds.length === 0 || isSaving
                 ? "cursor-not-allowed bg-[#CFCFD4] text-white"
                 : "bg-[#050505] text-white"
             }`}
           >
-            {isSaving ? "저장 중..." : `${selectedIds.length}명 선택 완료`}
+            {isSaving && <Spinner />}
+            {`${selectedIds.length}명 선택 완료`}
           </button>
         </div>
       </div>

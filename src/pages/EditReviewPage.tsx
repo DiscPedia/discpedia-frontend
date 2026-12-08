@@ -109,8 +109,9 @@ const EditReviewPage = () => {
             onClick={handleSubmit}
             disabled={!canSubmit}
             tone="primary"
+            loading={isSubmitting}
           >
-            {isSubmitting ? "수정 중" : "수정"}
+            수정
           </HeaderAction>
         }
       />

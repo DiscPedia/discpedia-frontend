@@ -13,6 +13,8 @@ import {
   type Me,
   type MyPageStats,
 } from "../apis/mypage/mypage";
+import { Skeleton, SkeletonGroup } from "../components/common/Skeleton";
+import Spinner from "../components/common/Spinner";
 
 const MyPage = () => {
   const [me, setMe] = useState<Me | null>(null);
@@ -109,9 +111,35 @@ const MyPage = () => {
   if (loading) {
     return (
       <div className="w-full flex-1 overflow-y-auto scrollbar-hide bg-page px-4 pb-6 pt-2">
-        <div className="rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-500 shadow-sm shadow-gray-200/50">
-          마이페이지 정보를 불러오는 중...
-        </div>
+        <SkeletonGroup>
+          <div className="mb-3 flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4">
+            <Skeleton className="h-14 w-14 shrink-0 rounded-full" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-3.5 w-40" />
+            </div>
+            <Skeleton className="h-8 w-16 rounded-full" />
+          </div>
+          <div className="mb-3 grid grid-cols-3 gap-2">
+            {[0, 1, 2].map((key) => (
+              <div
+                key={key}
+                className="flex flex-col items-center gap-2 rounded-2xl border border-gray-200 bg-white py-4"
+              >
+                <Skeleton className="h-8 w-8 rounded-full" />
+                <Skeleton className="h-5 w-8" />
+                <Skeleton className="h-3 w-12" />
+              </div>
+            ))}
+          </div>
+          <div className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+            {[0, 1, 2, 3, 4].map((key) => (
+              <div key={key} className="px-4 py-[18px]">
+                <Skeleton className="h-4 w-36" />
+              </div>
+            ))}
+          </div>
+        </SkeletonGroup>
       </div>
     );
   }
@@ -192,7 +220,8 @@ const MyPage = () => {
           disabled={deleting}
           className="px-3 py-2 text-xs text-gray-400 underline underline-offset-2 disabled:opacity-50"
         >
-          {deleting ? "탈퇴 처리 중..." : "회원 탈퇴"}
+          {deleting && <Spinner className="h-3 w-3" />}
+          회원 탈퇴
         </button>
       </div>
     </div>
